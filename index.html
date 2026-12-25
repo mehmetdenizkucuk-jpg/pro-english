@@ -102,6 +102,24 @@ button:focus-visible{outline:3px solid #ffbd4a;outline-offset:3px}
       <button type="button" class="next" id="colorNextBtn" style="flex:1">Next color ➜</button>
     </div>
   </div>
+  <div id="topicLessonScreen" hidden style="padding:24px 12px 34px;text-align:center">
+    <div style="font-size:46px;margin-bottom:8px">📚✨</div>
+    <div id="topicHeading" style="font-size:28px;font-weight:900;margin-bottom:8px">Let's learn!</div>
+    <p style="color:var(--muted);margin:0 0 18px">Look, listen and say the word!</p>
+    <div style="max-width:440px;margin:0 auto 18px;padding:24px 16px;border-radius:24px;background:#fff;border:2px solid #e8eaf5;box-shadow:0 10px 25px #303c8010">
+      <div id="topicEmoji" style="font-size:82px;margin-bottom:10px">🐶</div>
+      <div id="topicEnglish" style="font-size:34px;font-weight:950;color:#202344">Dog</div>
+      <div id="topicTurkish" style="font-size:20px;color:#68708d;margin:7px 0 16px">Köpek</div>
+      <button type="button" class="primary" id="topicListenBtn" style="font-size:19px;padding:14px 24px">🔊 Listen</button>
+      <div style="margin-top:20px;font-weight:800" id="topicProgress">1 / 12</div>
+      <div style="height:10px;background:#e9eaf5;border-radius:99px;overflow:hidden;margin-top:8px"><div id="topicFill" style="height:100%;width:8%;background:#5b5ce2;border-radius:99px"></div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;max-width:460px;margin:0 auto;flex-wrap:wrap">
+      <button type="button" class="secondary" id="topicBackBtn" style="flex:1;min-width:125px;font-size:18px;font-weight:900;padding:16px">← BACK</button>
+      <button type="button" class="next" id="topicNextBtn" style="flex:1;min-width:125px;font-size:18px;font-weight:900;padding:16px">NEXT ➜</button>
+    </div>
+    <button type="button" class="secondary" id="topicHomeBtn" style="margin-top:14px;width:min(460px,100%);font-size:19px;font-weight:900;padding:17px">⌂ HOME</button>
+  </div>
   <div id="languageScreen" hidden style="text-align:center;padding:24px 10px 30px">
     <div style="font-size:56px;margin:4px 0 10px">🌍</div>
     <div style="font-size:25px;font-weight:900;margin-bottom:7px">Choose your languages</div>
@@ -374,21 +392,41 @@ function showColor(n, speak=false){
    window.speechSynthesis.speak(u);
  }
 }
+const topicWords = {
+ ANIMALS:[["🐶","Dog","Köpek"],["🐱","Cat","Kedi"],["🐘","Elephant","Fil"],["🦁","Lion","Aslan"],["🐯","Tiger","Kaplan"],["🐵","Monkey","Maymun"],["🐰","Rabbit","Tavşan"],["🦒","Giraffe","Zürafa"],["🐻","Bear","Ayı"],["🐸","Frog","Kurbağa"],["🐢","Turtle","Kaplumbağa"],["🐧","Penguin","Penguen"]],
+ SHAPES:[["⚪","Circle","Daire"],["🟥","Square","Kare"],["🔺","Triangle","Üçgen"],["▭","Rectangle","Dikdörtgen"],["⭐","Star","Yıldız"],["💗","Heart","Kalp"],["⬭","Oval","Oval"],["💎","Diamond","Eşkenar dörtgen"]],
+ "HOME OBJECTS":[["🪑","Chair","Sandalye"],["🛏️","Bed","Yatak"],["🚪","Door","Kapı"],["🪟","Window","Pencere"],["🛋️","Sofa","Kanepe"],["🪞","Mirror","Ayna"],["🧊","Fridge","Buzdolabı"],["💡","Lamp","Lamba"],["📺","TV","Televizyon"],["🧹","Broom","Süpürge"],["🍽️","Plate","Tabak"],["🧸","Toy","Oyuncak"]],
+ NUMBERS:[["1️⃣","One","Bir"],["2️⃣","Two","İki"],["3️⃣","Three","Üç"],["4️⃣","Four","Dört"],["5️⃣","Five","Beş"],["6️⃣","Six","Altı"],["7️⃣","Seven","Yedi"],["8️⃣","Eight","Sekiz"],["9️⃣","Nine","Dokuz"],["🔟","Ten","On"]],
+ FOOD:[["🍎","Apple","Elma"],["🍌","Banana","Muz"],["🍞","Bread","Ekmek"],["🧀","Cheese","Peynir"],["🥚","Egg","Yumurta"],["🥛","Milk","Süt"],["🍕","Pizza","Pizza"],["🍓","Strawberry","Çilek"],["🍇","Grapes","Üzüm"],["🥕","Carrot","Havuç"],["🍦","Ice cream","Dondurma"],["🍪","Cookie","Kurabiye"]],
+ FAMILY:[["👩","Mother","Anne"],["👨","Father","Baba"],["👦","Brother","Erkek kardeş"],["👧","Sister","Kız kardeş"],["👵","Grandmother","Büyükanne"],["👴","Grandfather","Büyükbaba"],["👶","Baby","Bebek"],["👨‍👩‍👦","Family","Aile"]],
+ GREETING:[["👋","Hello!","Merhaba!"],["😊","How are you?","Nasılsın?"],["🙂","I'm fine.","İyiyim."],["🌞","Good morning!","Günaydın!"],["🌙","Good night!","İyi geceler!"],["🙏","Please.","Lütfen."],["💛","Thank you!","Teşekkürler!"],["👋","Goodbye!","Hoşça kal!"]]
+};
+let activeTopicItems=[],activeTopicIndex=0,activeTopicName="";
+function showTopicItem(speak=true){
+ const item=activeTopicItems[activeTopicIndex];if(!item)return;
+ $("topicEmoji").textContent=item[0];$("topicEnglish").textContent=item[1];$("topicTurkish").textContent=item[2];
+ $("topicProgress").textContent=(activeTopicIndex+1)+" / "+activeTopicItems.length;
+ $("topicFill").style.width=((activeTopicIndex+1)/activeTopicItems.length*100)+"%";
+ if(speak && "speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(item[1]);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u);}
+}
+function openTopic(topic){
+ activeTopicName=topic;activeTopicItems=topicWords[topic]||[];activeTopicIndex=0;
+ $("colorScreen").hidden=true;$("colorLessonScreen").hidden=true;$("topicLessonScreen").hidden=false;
+ $("topicHeading").textContent="Let's learn "+topic+"!";
+ showTopicItem(false);window.scrollTo(0,0);
+}
 document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("click",()=>{
  const topic=btn.dataset.topic;
- if(topic==="COLORS"){
-   $("colorScreen").hidden=true;
-   $("colorLessonScreen").hidden=false;
-   showColor(0,false);
-   window.scrollTo(0,0);
-   return;
- }
- deck=lessons.filter(item=>item.topic.toUpperCase().includes(topic));
- if(!deck.length){alert("This topic is coming soon!");return;}
- index=0;shown=false;
- $("colorScreen").hidden=true;$("lessonContent").hidden=false;
- render();
+ if(topic==="COLORS"){$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);window.scrollTo(0,0);return;}
+ openTopic(topic);
 }));
+$("topicListenBtn").addEventListener("click",()=>showTopicItem(true));
+$("topicNextBtn").addEventListener("click",()=>{activeTopicIndex=(activeTopicIndex+1)%activeTopicItems.length;showTopicItem(true);});
+$("topicBackBtn").addEventListener("click",()=>{$("topicLessonScreen").hidden=true;$("colorScreen").hidden=false;window.scrollTo(0,0);});
+$("topicHomeBtn").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();$("topicLessonScreen").hidden=true;$("colorScreen").hidden=true;$("home").hidden=false;$("lessonArea").hidden=true;window.scrollTo(0,0);});
+$("colorBackBtn").style.cssText+=";font-size:20px;font-weight:900;min-width:160px;padding:17px 26px";
+$("colorsBackBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px";
+$("homeBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px 28px";
 document.querySelectorAll(".color-tile").forEach(btn=>btn.addEventListener("click",()=>showColor(Number(btn.dataset.index),true)));
 $("colorListenBtn").addEventListener("click",()=>showColor(activeColor,true));
 $("colorNextBtn").addEventListener("click",()=>showColor(activeColor+1,true));
