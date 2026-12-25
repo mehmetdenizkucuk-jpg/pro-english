@@ -422,8 +422,24 @@ document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("cl
 }));
 $("topicListenBtn").addEventListener("click",()=>showTopicItem(true));
 $("topicNextBtn").addEventListener("click",()=>{activeTopicIndex=(activeTopicIndex+1)%activeTopicItems.length;showTopicItem(true);});
-$("topicBackBtn").addEventListener("click",()=>{$("topicLessonScreen").hidden=true;$("colorScreen").hidden=false;window.scrollTo(0,0);});
-$("topicHomeBtn").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();$("topicLessonScreen").hidden=true;$("colorScreen").hidden=true;$("home").hidden=false;$("lessonArea").hidden=true;window.scrollTo(0,0);});
+$("topicBackBtn").addEventListener("click",()=>{
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ $("topicLessonScreen").hidden=true;
+ $("colorScreen").hidden=false;
+ $("lessonArea").hidden=false;
+ window.scrollTo(0,0);
+});
+$("topicHomeBtn").addEventListener("click",()=>{
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ $("topicLessonScreen").hidden=true;
+ $("colorScreen").hidden=true;
+ $("colorLessonScreen").hidden=true;
+ $("lessonArea").hidden=true;
+ $("home").removeAttribute("hidden");
+ $("home").hidden=false;
+ $("home").style.removeProperty("display");
+ window.scrollTo(0,0);
+});
 $("colorBackBtn").style.cssText+=";font-size:20px;font-weight:900;min-width:160px;padding:17px 26px";
 $("colorsBackBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px";
 $("homeBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px 28px";
