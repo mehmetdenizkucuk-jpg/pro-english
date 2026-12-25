@@ -404,7 +404,16 @@ const topicWords = {
 let activeTopicItems=[],activeTopicIndex=0,activeTopicName="";
 function showTopicItem(speak=true){
  const item=activeTopicItems[activeTopicIndex];if(!item)return;
- $("topicEmoji").textContent=item[0];$("topicEnglish").textContent=item[1];$("topicTurkish").textContent=item[2];
+ const visual=$("topicEmoji");
+ if(activeTopicName==="ANIMALS"){
+   const col=activeTopicIndex%4,row=Math.floor(activeTopicIndex/4);
+   visual.textContent="";
+   visual.style.cssText="width:min(220px,68vw);height:min(220px,68vw);margin:0 auto 10px;background-image:url('assets/animals-sprite.webp');background-repeat:no-repeat;background-size:400% 300%;background-position:"+([0,33.333,66.667,100][col])+"% "+([0,50,100][row])+"%;";
+ }else{
+   visual.style.cssText="font-size:82px;margin-bottom:10px";
+   visual.textContent=item[0];
+ }
+ $("topicEnglish").textContent=item[1];$("topicTurkish").textContent=item[2];
  $("topicProgress").textContent=(activeTopicIndex+1)+" / "+activeTopicItems.length;
  $("topicFill").style.width=((activeTopicIndex+1)/activeTopicItems.length*100)+"%";
  if(speak && "speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(item[1]);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u);}
