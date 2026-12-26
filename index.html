@@ -861,7 +861,18 @@ function makeStoryScene(story,pageIndex){
  props.setAttribute("stroke-linecap","round");
  props.setAttribute("stroke-linejoin","round");
  // A different, large story prop is drawn on every page; the original book character stays consistent.
- if(pageText.includes("home")||pageText.includes("goes home")){
+ if(story.title==="The Lost Puppy"){
+  const puppyScenes=[
+   '<circle cx="390" cy="70" r="34" fill="#ffd35b"/><path d="M300 265 Q360 180 470 230" fill="none" stroke="#d5a56b" stroke-width="24"/><circle cx="420" cy="235" r="16" fill="#ef5f67"/>',
+   '<path d="M300 270 Q350 210 405 190 Q445 175 470 190" fill="none" stroke="#c58b52" stroke-width="22"/><path d="M340 245l-12-20 M390 215l-8-20 M440 200l-4-18" stroke="#fff" stroke-width="7"/>',
+   '<path d="M355 95V265 M355 120H440 M355 165H420" stroke="#8b684b" stroke-width="9" fill="none"/><path d="M430 95l28 25-28 25Z" fill="#ffcf55"/><g fill="#fff"><circle cx="320" cy="75" r="5"/><circle cx="450" cy="65" r="4"/></g>',
+   '<path d="M320 105 Q350 55 390 90 Q430 50 465 100 Q455 145 390 145 Q330 150 320 105Z" fill="#8795b5"/><path d="M345 155l-12 18 M385 155l-12 18 M425 155l-12 18" stroke="#65a9df" stroke-width="7"/>',
+   '<circle cx="405" cy="125" r="30" fill="#f4c39c"/><path d="M375 125Q370 85 410 90Q440 95 435 130" fill="#70442e"/><path d="M380 165L365 245H445L430 165Z" fill="#ffb83e"/><path d="M385 200L330 235" stroke="#f4c39c" stroke-width="16" stroke-linecap="round"/>',
+   '<path d="M350 185Q390 150 430 185" fill="none" stroke="#f4c39c" stroke-width="18" stroke-linecap="round"/><path d="M385 190l18 18 38-48" fill="none" stroke="#18a982" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M360 250Q405 215 450 250" fill="none" stroke="#ffd35b" stroke-width="10"/>',
+   '<path d="M330 175L405 110L470 175V270H330Z" fill="#f6b66f" stroke="#a96b42" stroke-width="7"/><path d="M315 178L405 95L485 178" fill="none" stroke="#c95f55" stroke-width="15"/><rect x="385" y="205" width="42" height="65" rx="5" fill="#8d6ac8"/>'
+  ];
+  props.innerHTML=puppyScenes[pageIndex%puppyScenes.length];
+ }else if(pageText.includes("home")||pageText.includes("goes home")){
   props.innerHTML='<path d="M330 175 L405 110 L470 175 V270 H330Z" fill="#f6b66f" stroke="#a96b42" stroke-width="7"/><path d="M315 178 L405 95 L485 178" fill="none" stroke="#c95f55" stroke-width="15"/><rect x="385" y="205" width="42" height="65" rx="5" fill="#8d6ac8"/><rect x="345" y="195" width="30" height="30" fill="#b9e5ff"/>';
  }else if(pageText.includes("seed")||pageText.includes("plant")||pageText.includes("flower")||pageText.includes("grows")){
   props.innerHTML='<path d="M390 265 V150" stroke="#398e50" stroke-width="12"/><path d="M390 205 Q330 150 315 205 Q350 245 390 205 M390 185 Q440 125 465 175 Q440 215 390 185" fill="#62bd69"/><circle cx="390" cy="140" r="24" fill="#ffd35b" stroke="#e59b3c" stroke-width="5"/><path d="M390 102V85 M390 178V195 M352 140H335 M428 140H445" stroke="#e59b3c" stroke-width="7"/>';
