@@ -837,69 +837,21 @@ const miniStories=[
 let activeStory=0,activeStoryPage=0;
 function sayStoryPage(){if(!$("soundToggle").checked||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(miniStories[activeStory].pages[activeStoryPage][0]);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u);}
 function makeStoryScene(story,pageIndex){
- const source=storyArt[story.art];
- const doc=new DOMParser().parseFromString(source,"image/svg+xml");
- const svg=doc.documentElement;
- const ns="http://www.w3.org/2000/svg";
- const pageText=story.pages[pageIndex][0].toLowerCase();
- const sceneThemes=[
-  {bg:"#dff3ff",accent:"#ffd35b",shape:"sun"},
-  {bg:"#e5f7dc",accent:"#75bf68",shape:"path"},
-  {bg:"#fff0d8",accent:"#ef9b63",shape:"search"},
-  {bg:"#e5e8ff",accent:"#8b83dc",shape:"cloud"},
-  {bg:"#ffe5ee",accent:"#ef8eaa",shape:"friend"},
-  {bg:"#e0f5ee",accent:"#42b996",shape:"heart"},
-  {bg:"#fff2ce",accent:"#e6a54e",shape:"home"}
- ];
- const theme=sceneThemes[pageIndex%sceneThemes.length];
- const bg=document.createElementNS(ns,"rect");
- bg.setAttribute("x","0");bg.setAttribute("y","0");bg.setAttribute("width","480");bg.setAttribute("height","320");
- bg.setAttribute("rx","24");bg.setAttribute("fill",theme.bg);bg.setAttribute("opacity","0.20");
- svg.insertBefore(bg,svg.firstChild);
- const props=document.createElementNS(ns,"g");
- props.setAttribute("class","story-page-specific-art");
- props.setAttribute("stroke-linecap","round");
- props.setAttribute("stroke-linejoin","round");
- // A different, large story prop is drawn on every page; the original book character stays consistent.
- if(story.title==="The Lost Puppy"){
-  const puppyScenes=[
-   '<circle cx="390" cy="70" r="34" fill="#ffd35b"/><path d="M300 265 Q360 180 470 230" fill="none" stroke="#d5a56b" stroke-width="24"/><circle cx="420" cy="235" r="16" fill="#ef5f67"/>',
-   '<path d="M300 270 Q350 210 405 190 Q445 175 470 190" fill="none" stroke="#c58b52" stroke-width="22"/><path d="M340 245l-12-20 M390 215l-8-20 M440 200l-4-18" stroke="#fff" stroke-width="7"/>',
-   '<path d="M355 95V265 M355 120H440 M355 165H420" stroke="#8b684b" stroke-width="9" fill="none"/><path d="M430 95l28 25-28 25Z" fill="#ffcf55"/><g fill="#fff"><circle cx="320" cy="75" r="5"/><circle cx="450" cy="65" r="4"/></g>',
-   '<path d="M320 105 Q350 55 390 90 Q430 50 465 100 Q455 145 390 145 Q330 150 320 105Z" fill="#8795b5"/><path d="M345 155l-12 18 M385 155l-12 18 M425 155l-12 18" stroke="#65a9df" stroke-width="7"/>',
-   '<circle cx="405" cy="125" r="30" fill="#f4c39c"/><path d="M375 125Q370 85 410 90Q440 95 435 130" fill="#70442e"/><path d="M380 165L365 245H445L430 165Z" fill="#ffb83e"/><path d="M385 200L330 235" stroke="#f4c39c" stroke-width="16" stroke-linecap="round"/>',
-   '<path d="M350 185Q390 150 430 185" fill="none" stroke="#f4c39c" stroke-width="18" stroke-linecap="round"/><path d="M385 190l18 18 38-48" fill="none" stroke="#18a982" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M360 250Q405 215 450 250" fill="none" stroke="#ffd35b" stroke-width="10"/>',
-   '<path d="M330 175L405 110L470 175V270H330Z" fill="#f6b66f" stroke="#a96b42" stroke-width="7"/><path d="M315 178L405 95L485 178" fill="none" stroke="#c95f55" stroke-width="15"/><rect x="385" y="205" width="42" height="65" rx="5" fill="#8d6ac8"/>'
-  ];
-  props.innerHTML=puppyScenes[pageIndex%puppyScenes.length];
- }else if(pageText.includes("home")||pageText.includes("goes home")){
-  props.innerHTML='<path d="M330 175 L405 110 L470 175 V270 H330Z" fill="#f6b66f" stroke="#a96b42" stroke-width="7"/><path d="M315 178 L405 95 L485 178" fill="none" stroke="#c95f55" stroke-width="15"/><rect x="385" y="205" width="42" height="65" rx="5" fill="#8d6ac8"/><rect x="345" y="195" width="30" height="30" fill="#b9e5ff"/>';
- }else if(pageText.includes("seed")||pageText.includes("plant")||pageText.includes("flower")||pageText.includes("grows")){
-  props.innerHTML='<path d="M390 265 V150" stroke="#398e50" stroke-width="12"/><path d="M390 205 Q330 150 315 205 Q350 245 390 205 M390 185 Q440 125 465 175 Q440 215 390 185" fill="#62bd69"/><circle cx="390" cy="140" r="24" fill="#ffd35b" stroke="#e59b3c" stroke-width="5"/><path d="M390 102V85 M390 178V195 M352 140H335 M428 140H445" stroke="#e59b3c" stroke-width="7"/>';
- }else if(pageText.includes("car")||pageText.includes("drives")||pageText.includes("road")){
-  props.innerHTML='<path d="M300 255H470" stroke="#65718c" stroke-width="18"/><path d="M310 255H460" stroke="#fff" stroke-width="4" stroke-dasharray="18 14"/><rect x="345" y="185" width="105" height="55" rx="18" fill="#ef4548" stroke="#a82f3a" stroke-width="6"/><path d="M365 185L385 155H425L440 185Z" fill="#aee3ff" stroke="#a82f3a" stroke-width="5"/><circle cx="370" cy="242" r="15" fill="#30384d"/><circle cx="425" cy="242" r="15" fill="#30384d"/>';
- }else if(pageText.includes("balloon")||pageText.includes("flies away")||pageText.includes("up high")){
-  props.innerHTML='<path d="M400 145 Q330 55 405 35 Q480 55 410 145Z" fill="#ed6680" stroke="#fff" stroke-width="6"/><path d="M405 145 Q390 190 430 225" fill="none" stroke="#665b75" stroke-width="4"/><path d="M405 65 Q430 45 450 70" fill="none" stroke="#ffd35b" stroke-width="8"/>';
- }else if(pageText.includes("water")||pageText.includes("jar")||pageText.includes("stones")){
-  props.innerHTML='<path d="M350 145 H445 L435 270 Q400 290 360 270Z" fill="#b9eaff" fill-opacity=".85" stroke="#5c91ad" stroke-width="7"/><path d="M360 215 Q400 200 435 215 V265 Q400 280 360 265Z" fill="#42b8ec"/><ellipse cx="380" cy="245" rx="13" ry="8" fill="#8b9bab"/><ellipse cx="415" cy="235" rx="13" ry="8" fill="#8b9bab"/>';
- }else if(pageText.includes("space")||pageText.includes("star")||pageText.includes("moon")||pageText.includes("alien")){
-  props.innerHTML='<circle cx="405" cy="150" r="54" fill="#e8e0ff" stroke="#fff" stroke-width="7"/><path d="M365 145 Q405 105 445 145" fill="none" stroke="#b7a6ef" stroke-width="8"/><g fill="#fff"><circle cx="330" cy="70" r="5"/><circle cx="455" cy="65" r="5"/><circle cx="345" cy="250" r="4"/></g>';
- }else if(pageText.includes("sea")||pageText.includes("shell")||pageText.includes("pearl")||pageText.includes("mermaid")){
-  props.innerHTML='<path d="M335 235 Q390 165 455 235 Q420 285 350 270Z" fill="#f4c7e0" stroke="#fff" stroke-width="7"/><path d="M340 235 Q395 255 455 235" fill="none" stroke="#d98db9" stroke-width="6"/><circle cx="395" cy="225" r="19" fill="#fff3b0" stroke="#fff" stroke-width="5"/>';
- }else if(pageText.includes("teddy")||pageText.includes("bear")||pageText.includes("hug")){
-  props.innerHTML='<circle cx="405" cy="175" r="48" fill="#a96b42"/><circle cx="370" cy="140" r="23" fill="#a96b42"/><circle cx="440" cy="140" r="23" fill="#a96b42"/><ellipse cx="405" cy="190" rx="22" ry="17" fill="#e9b68b"/><circle cx="390" cy="170" r="5" fill="#25334a"/><circle cx="420" cy="170" r="5" fill="#25334a"/>';
- }else if(pageText.includes("dinosaur")||pageText.includes("leaves")||pageText.includes("hungry")){
-  props.innerHTML='<path d="M355 255 Q320 190 355 145 Q390 105 430 145 Q465 185 445 255Z" fill="#71c95e" stroke="#39984c" stroke-width="7"/><circle cx="430" cy="145" r="7" fill="#25334a"/><path d="M350 185 Q300 155 285 195 Q320 220 350 185" fill="#43aa58"/><path d="M435 195 Q470 160 480 195" fill="#43aa58"/>';
- }else if(pageText.includes("rabbit")||pageText.includes("thirsty")){
-  props.innerHTML='<ellipse cx="400" cy="225" rx="48" ry="40" fill="#fff" stroke="#d5e2ed" stroke-width="5"/><ellipse cx="380" cy="135" rx="16" ry="55" fill="#fff" stroke="#d5e2ed" stroke-width="5" transform="rotate(-10 380 135)"/><ellipse cx="420" cy="135" rx="16" ry="55" fill="#fff" stroke="#d5e2ed" stroke-width="5" transform="rotate(10 420 135)"/><circle cx="385" cy="220" r="5" fill="#25334a"/><circle cx="415" cy="220" r="5" fill="#25334a"/>';
- }else if(pageText.includes("picnic")||pageText.includes("basket")||pageText.includes("park")){
-  props.innerHTML='<path d="M345 205 H455 L440 270 H360Z" fill="#c58b52" stroke="#8c5c35" stroke-width="6"/><path d="M365 205 Q400 145 435 205" fill="none" stroke="#8c5c35" stroke-width="8"/><path d="M350 220H450" stroke="#f5d58d" stroke-width="8"/>';
- }else{
-  props.innerHTML='<circle cx="405" cy="175" r="48" fill="'+theme.accent+'" opacity=".92"/><path d="M380 175 Q405 145 430 175 Q405 205 380 175Z" fill="#fff" opacity=".85"/>';
- }
- svg.appendChild(props);
- svg.setAttribute("viewBox","0 0 480 320");
- svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+ const artByTitle={"The Lost Puppy":0,"The Magic Seed":1,"The Little Red Car":2,"The Hungry Dinosaur":3,"The Rainbow Balloon":4,"The Clever Rabbit":5,"The Missing Teddy Bear":6,"The Little Space Explorer":7,"The Picnic Surprise":8,"The Mermaid's Treasure":9};
+ const artIndex=artByTitle[story.title];
+ const source=Number.isInteger(artIndex)?storyArt[artIndex]:"";
+ if(!source)return "";
+ const svg=new DOMParser().parseFromString(source,"image/svg+xml").documentElement;
+ const views=["0 0 480 320","55 0 370 320","105 0 300 320","0 35 480 285","70 30 350 280","130 0 300 320","0 0 480 320"];
+ svg.setAttribute("viewBox",views[pageIndex%views.length]);
+ svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+ const prefix="story"+artIndex+"page"+pageIndex+"-",idMap=new Map();
+ svg.querySelectorAll("[id]").forEach(node=>{const oldId=node.id,newId=prefix+oldId;idMap.set(oldId,newId);node.id=newId;});
+ svg.querySelectorAll("*").forEach(node=>{for(const attr of ["fill","stroke","filter","clip-path","mask"]){const value=node.getAttribute(attr);if(!value)continue;let next=value;idMap.forEach((newId,oldId)=>{next=next.replaceAll("url(#"+oldId+")","url(#"+newId+")");});if(next!==value)node.setAttribute(attr,next);}});
+ const x=[40,425,385,65,420,55,240][pageIndex%7],y=[55,70,250,65,210,90,25][pageIndex%7];
+ const cue=document.createElementNS("http://www.w3.org/2000/svg","path");
+ cue.setAttribute("d",`M ${x} ${y-10} l 4 8 9 2 -9 3 -4 9 -4 -9 -9 -3 9 -2 Z`);
+ cue.setAttribute("fill","#fff7cf");cue.setAttribute("opacity","0.9");svg.appendChild(cue);
  return new XMLSerializer().serializeToString(svg);
 }
 function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").innerHTML=makeStoryScene(story,activeStoryPage);$("storyPicture").setAttribute("aria-label",story.title+" scene "+(activeStoryPage+1));$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
