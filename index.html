@@ -837,22 +837,33 @@ const miniStories=[
 let activeStory=0,activeStoryPage=0;
 function sayStoryPage(){if(!$("soundToggle").checked||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(miniStories[activeStory].pages[activeStoryPage][0]);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u);}
 function makeStoryScene(story,pageIndex){
- const artByTitle={"The Lost Puppy":0,"The Magic Seed":1,"The Little Red Car":2,"The Hungry Dinosaur":3,"The Rainbow Balloon":4,"The Clever Rabbit":5,"The Missing Teddy Bear":6,"The Little Space Explorer":7,"The Picnic Surprise":8,"The Mermaid's Treasure":9};
- const artIndex=artByTitle[story.title];
- const source=Number.isInteger(artIndex)?storyArt[artIndex]:"";
- if(!source)return "";
- const svg=new DOMParser().parseFromString(source,"image/svg+xml").documentElement;
- const views=["0 0 480 320","55 0 370 320","105 0 300 320","0 35 480 285","70 30 350 280","130 0 300 320","0 0 480 320"];
- svg.setAttribute("viewBox",views[pageIndex%views.length]);
- svg.setAttribute("preserveAspectRatio","xMidYMid slice");
- const prefix="story"+artIndex+"page"+pageIndex+"-",idMap=new Map();
- svg.querySelectorAll("[id]").forEach(node=>{const oldId=node.id,newId=prefix+oldId;idMap.set(oldId,newId);node.id=newId;});
- svg.querySelectorAll("*").forEach(node=>{for(const attr of ["fill","stroke","filter","clip-path","mask"]){const value=node.getAttribute(attr);if(!value)continue;let next=value;idMap.forEach((newId,oldId)=>{next=next.replaceAll("url(#"+oldId+")","url(#"+newId+")");});if(next!==value)node.setAttribute(attr,next);}});
- const x=[40,425,385,65,420,55,240][pageIndex%7],y=[55,70,250,65,210,90,25][pageIndex%7];
- const cue=document.createElementNS("http://www.w3.org/2000/svg","path");
- cue.setAttribute("d",`M ${x} ${y-10} l 4 8 9 2 -9 3 -4 9 -4 -9 -9 -3 9 -2 Z`);
- cue.setAttribute("fill","#fff7cf");cue.setAttribute("opacity","0.9");svg.appendChild(cue);
- return new XMLSerializer().serializeToString(svg);
+ const scenes={
+ "The Lost Puppy":[["🐶","🌼","🏡"],["🐕","🌳","🛤️"],["🐶","❓","🌲"],["🐶","🌧️","🌳"],["👧","🐶","👀"],["👧","🫶","🐶"],["🐶","🏡","❤️"]],
+ "The Magic Seed":[["👧","🌰","🌷"],["👧","🪴","🌱"],["💧","🌱","🪴"],["☀️","🌱","☁️"],["🌱","🌿","🪴"],["🌻","🌸","🦋"],["👧","🌻","😊"]],
+ "The Little Red Car":[["👦","🚗","❤️"],["🚗","🛞","🔴"],["👦","🚗","🌳"],["👦","⚽","👀"],["⚽","🛣️","🚗"],["🛑","🚗","👦"],["👦","⚽","😊"]],
+ "The Hungry Dinosaur":[["🦕","🍽️","💭"],["🦕","🔎","🌿"],["🦕","🌳","👀"],["🌳","🍃","☀️"],["🦕","🥬","🌳"],["🦕","😊","🌿"]],
+ "The Rainbow Balloon":[["👧","🎈","🌈"],["🎈","💨","👧"],["🎈","☁️","☀️"],["🐦","🎈","☁️"],["🐦","🎈","🏡"],["👧","🎈","❤️"]],
+ "The Clever Rabbit":[["🐰","🥤","🌵"],["🐰","🫙","🌾"],["🐰","💧","🫙"],["🐰","⬇️","🫙"],["🐰","🪨","🫙"],["💧","⬆️","🪨"],["🐰","🥤","😊"]],
+ "The Missing Teddy Bear":[["👧","🧸","🏡"],["👧","❓","🧸"],["👧","🛏️","🔎"],["👧","🧸","🧺"],["👧","🎉","🧸"],["👧","🤗","🧸"]],
+ "The Little Space Explorer":[["👦","🚀","⭐"],["👦","🔭","✨"],["👦","💭","🌌"],["🌙","🚀","⭐"],["👽","👋","🪐"],["👦","👋","👽"],["👦","🌌","🚀"]],
+ "The Picnic Surprise":[["👨‍👩‍👦","🌳","☀️"],["🧺","🍎","🥪"],["👨‍👩‍👦","🧺","🌳"],["🐦","👀","🌼"],["🐦","🎵","🌳"],["👨‍👩‍👦","😊","🧺"]],
+ "The Mermaid's Treasure":[["🧜‍♀️","🐠","🌊"],["🧜‍♀️","🐚","✨"],["🐚","🪨","🌊"],["🧜‍♀️","🪨","💦"],["🦪","💎","✨"],["🧜‍♀️","🧜","💎"]]
+ };
+ const scene=(scenes[story.title]||[])[pageIndex]||["⭐","✨","🌈"];
+ const [hero,prop,extra]=scene;
+ const palettes=[["#a7e3ff","#fff0ba","#70c979"],["#bce9ff","#fff6c8","#75c96b"],["#b5e4ff","#fff0c2","#70bd75"],["#b5e5ff","#fff2c9","#70c77a"],["#b9e5ff","#fff0ce","#78c878"],["#b7e7ff","#fff2c7","#72c878"],["#c6e7ff","#fff1c8","#79c878"]];
+ const colors=palettes[pageIndex%palettes.length];
+ const esc=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+ return `<svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(story.title)} scene ${pageIndex+1}">
+ <defs><linearGradient id="sceneBg" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient><filter id="sceneShadow"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#35506b" flood-opacity=".18"/></filter></defs>
+ <rect width="480" height="320" rx="24" fill="url(#sceneBg)"/>
+ <circle cx="395" cy="58" r="30" fill="#ffe16b"/><path d="M0 235Q100 190 220 232T480 222V320H0Z" fill="${colors[2]}"/><path d="M0 275Q140 245 260 275T480 265V320H0Z" fill="#55ad68"/>
+ <g fill="#fff" opacity=".8"><ellipse cx="90" cy="72" rx="34" ry="13"/><ellipse cx="115" cy="65" rx="25" ry="17"/><ellipse cx="300" cy="95" rx="30" ry="11"/></g>
+ <g filter="url(#sceneShadow)"><circle cx="240" cy="178" r="92" fill="#fff" opacity=".74"/><text x="240" y="216" text-anchor="middle" font-size="112" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${hero}</text></g>
+ <text x="95" y="270" text-anchor="middle" font-size="52" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${prop}</text>
+ <text x="390" y="270" text-anchor="middle" font-size="52" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${extra}</text>
+ <path d="M30 292q18-18 36 0t36 0t36 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+ </svg>`;
 }
 function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").innerHTML=makeStoryScene(story,activeStoryPage);$("storyPicture").setAttribute("aria-label",story.title+" scene "+(activeStoryPage+1));$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
 function openStory(index){activeStory=index;activeStoryPage=0;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=false;renderStoryPage(true);}
