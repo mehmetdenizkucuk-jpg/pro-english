@@ -846,6 +846,18 @@ document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("cl
  if(topic==="COLORS"){$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);window.scrollTo(0,0);return;}
  openTopic(topic);
 }));
+
+$("colorBackBtn").addEventListener("click",()=>{
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
+ $("colorScreen").hidden=true;
+ $("colorLessonScreen").hidden=true;
+ $("topicLessonScreen").hidden=true;
+ $("lessonArea").hidden=true;
+ $("home").hidden=false;
+ $("home").style.removeProperty("display");
+ $("settingsPanel").hidden=true;
+ window.scrollTo(0,0);
+});
 $("topicListenBtn").addEventListener("click",()=>showTopicItem(true));
 $("topicNextBtn").addEventListener("click",()=>{
  if(activeTopicIndex===activeTopicItems.length-1){completeLearningTask(activeTopicName);activeTopicIndex=0;}
