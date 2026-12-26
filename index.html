@@ -837,35 +837,90 @@ const miniStories=[
 let activeStory=0,activeStoryPage=0;
 function sayStoryPage(){if(!$("soundToggle").checked||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(miniStories[activeStory].pages[activeStoryPage][0]);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u);}
 function makeStoryScene(story,pageIndex){
- const scenes={
- "The Lost Puppy":[["🐶","🌼","🏡"],["🐕","🌳","🛤️"],["🐶","❓","🌲"],["🐶","🌧️","🌳"],["👧","🐶","👀"],["👧","🫶","🐶"],["🐶","🏡","❤️"]],
- "The Magic Seed":[["👧","🌰","🌷"],["👧","🪴","🌱"],["💧","🌱","🪴"],["☀️","🌱","☁️"],["🌱","🌿","🪴"],["🌻","🌸","🦋"],["👧","🌻","😊"]],
- "The Little Red Car":[["👦","🚗","❤️"],["🚗","🛞","🔴"],["👦","🚗","🌳"],["👦","⚽","👀"],["⚽","🛣️","🚗"],["🛑","🚗","👦"],["👦","⚽","😊"]],
- "The Hungry Dinosaur":[["🦕","🍽️","💭"],["🦕","🔎","🌿"],["🦕","🌳","👀"],["🌳","🍃","☀️"],["🦕","🥬","🌳"],["🦕","😊","🌿"]],
- "The Rainbow Balloon":[["👧","🎈","🌈"],["🎈","💨","👧"],["🎈","☁️","☀️"],["🐦","🎈","☁️"],["🐦","🎈","🏡"],["👧","🎈","❤️"]],
- "The Clever Rabbit":[["🐰","🥤","🌵"],["🐰","🫙","🌾"],["🐰","💧","🫙"],["🐰","⬇️","🫙"],["🐰","🪨","🫙"],["💧","⬆️","🪨"],["🐰","🥤","😊"]],
- "The Missing Teddy Bear":[["👧","🧸","🏡"],["👧","❓","🧸"],["👧","🛏️","🔎"],["👧","🧸","🧺"],["👧","🎉","🧸"],["👧","🤗","🧸"]],
- "The Little Space Explorer":[["👦","🚀","⭐"],["👦","🔭","✨"],["👦","💭","🌌"],["🌙","🚀","⭐"],["👽","👋","🪐"],["👦","👋","👽"],["👦","🌌","🚀"]],
- "The Picnic Surprise":[["👨‍👩‍👦","🌳","☀️"],["🧺","🍎","🥪"],["👨‍👩‍👦","🧺","🌳"],["🐦","👀","🌼"],["🐦","🎵","🌳"],["👨‍👩‍👦","😊","🧺"]],
- "The Mermaid's Treasure":[["🧜‍♀️","🐠","🌊"],["🧜‍♀️","🐚","✨"],["🐚","🪨","🌊"],["🧜‍♀️","🪨","💦"],["🦪","💎","✨"],["🧜‍♀️","🧜","💎"]]
+ const data={
+ 'The Lost Puppy':[['puppy','paw'],['puppy','path'],['puppy','sign'],['puppy','rain'],['girl','puppy'],['girl','heart'],['puppy','house']],
+ 'The Magic Seed':[['girl','seed'],['girl','soil'],['girl','watering'],['seedling','water'],['seedling','sun'],['flower','butterfly'],['girl','flower']],
+ 'The Little Red Car':[['boy','car'],['car','wheel'],['car','road'],['boy','ball'],['ball','road'],['car','brake'],['boy','ball']],
+ 'The Hungry Dinosaur':[['dino','plate'],['dino','footprints'],['dino','tree'],['tree','leaves'],['dino','leaves'],['dino','plate']],
+ 'The Rainbow Balloon':[['girl','balloon'],['balloon','wind'],['balloon','cloud'],['bird','balloon'],['bird','string'],['girl','balloon']],
+ 'The Clever Rabbit':[['rabbit','jar'],['rabbit','jar'],['rabbit','water'],['rabbit','lowwater'],['rabbit','stones'],['rabbit','jarfull'],['rabbit','water']],
+ 'The Missing Teddy Bear':[['girl','teddy'],['girl','question'],['girl','bed'],['girl','toybox'],['girl','teddy'],['girl','hug']],
+ 'The Little Space Explorer':[['boy','rocket'],['boy','telescope'],['boy','stars'],['boy','moon'],['alien','planet'],['boy','alien'],['boy','rocket']],
+ 'The Picnic Surprise':[['family','park'],['family','basket'],['family','blanket'],['bird','family'],['bird','music'],['family','sun']],
+ "The Mermaid's Treasure":[['mermaid','fish'],['mermaid','shell'],['shell','rock'],['mermaid','rock'],['pearl','shell'],['mermaid','pearl']]
  };
- const scene=(scenes[story.title]||[])[pageIndex]||["⭐","✨","🌈"];
- const [hero,prop,extra]=scene;
- const palettes=[["#a7e3ff","#fff0ba","#70c979"],["#bce9ff","#fff6c8","#75c96b"],["#b5e4ff","#fff0c2","#70bd75"],["#b5e5ff","#fff2c9","#70c77a"],["#b9e5ff","#fff0ce","#78c878"],["#b7e7ff","#fff2c7","#72c878"],["#c6e7ff","#fff1c8","#79c878"]];
- const colors=palettes[pageIndex%palettes.length];
- const esc=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
- return `<svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(story.title)} scene ${pageIndex+1}">
- <defs><linearGradient id="sceneBg" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient><filter id="sceneShadow"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#35506b" flood-opacity=".18"/></filter></defs>
- <rect width="480" height="320" rx="24" fill="url(#sceneBg)"/>
- <circle cx="395" cy="58" r="30" fill="#ffe16b"/><path d="M0 235Q100 190 220 232T480 222V320H0Z" fill="${colors[2]}"/><path d="M0 275Q140 245 260 275T480 265V320H0Z" fill="#55ad68"/>
- <g fill="#fff" opacity=".8"><ellipse cx="90" cy="72" rx="34" ry="13"/><ellipse cx="115" cy="65" rx="25" ry="17"/><ellipse cx="300" cy="95" rx="30" ry="11"/></g>
- <g filter="url(#sceneShadow)"><circle cx="240" cy="178" r="92" fill="#fff" opacity=".74"/><text x="240" y="216" text-anchor="middle" font-size="112" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${hero}</text></g>
- <text x="95" y="270" text-anchor="middle" font-size="52" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${prop}</text>
- <text x="390" y="270" text-anchor="middle" font-size="52" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${extra}</text>
- <path d="M30 292q18-18 36 0t36 0t36 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
- </svg>`;
-}
-function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").innerHTML=makeStoryScene(story,activeStoryPage);$("storyPicture").setAttribute("aria-label",story.title+" scene "+(activeStoryPage+1));$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
+ const pair=(data[story.title]||[])[pageIndex]||['star','sun'];
+ const hero=pair[0],prop=pair[1],n=pageIndex;
+ const people={
+ puppy:'<ellipse cx="220" cy="210" rx="68" ry="40" fill="#c98245"/><circle cx="280" cy="168" r="42" fill="#d99555"/><path d="M255 140q-35-35-28 25l28 15m52-40q35-35 30 25l-30 15" fill="#98552f"/><ellipse cx="280" cy="184" rx="24" ry="17" fill="#f6d4a8"/><circle cx="268" cy="164" r="4"/><circle cx="293" cy="164" r="4"/>',
+ girl:'<circle cx="220" cy="145" r="34" fill="#f4c39c"/><path d="M187 145q-8-48 38-40q35 7 28 47q-25-25-55-7" fill="#70442e"/><path d="M190 182q30-18 60 0l20 105H170Z" fill="#ffb83e"/><path d="M245 205l40-25" stroke="#f4c39c" stroke-width="14"/>',
+ boy:'<circle cx="220" cy="145" r="34" fill="#f4c39c"/><path d="M187 142q0-42 42-35q28 6 25 38" fill="#70442e"/><path d="M190 182q30-18 60 0l20 105H170Z" fill="#4d8fe8"/>',
+ car:'<path d="M130 205l35-48q10-14 28-14h78q20 0 32 22l30 40z" fill="#e94c48" stroke="#b52d32" stroke-width="5"/><rect x="116" y="195" width="238" height="70" rx="20" fill="#ef393d"/><circle cx="172" cy="264" r="25" fill="#30384d"/><circle cx="300" cy="264" r="25" fill="#30384d"/>',
+ dino:'<path d="M160 255q-35-65 12-105q35-32 85 0q40 30 22 105z" fill="#70c95e" stroke="#39984c" stroke-width="5"/><path d="M245 170q0-70 53-88q37-14 52 20q10 25-16 43q-23 15-27 45" fill="#70c95e" stroke="#39984c" stroke-width="5"/><circle cx="328" cy="110" r="6"/>',
+ balloon:'<path d="M270 42q105-38 125 58q5 60-55 67q-60-17-70-125" fill="#f05d86" stroke="#fff" stroke-width="5"/><path d="M340 167q-50 43-90 69" stroke="#777" stroke-width="3"/>',
+ rabbit:'<ellipse cx="220" cy="225" rx="62" ry="50" fill="#fff" stroke="#d5e2ed" stroke-width="4"/><ellipse cx="185" cy="130" rx="22" ry="70" fill="#fff" stroke="#d5e2ed" stroke-width="4"/><ellipse cx="235" cy="130" rx="22" ry="70" fill="#fff" stroke="#d5e2ed" stroke-width="4"/><circle cx="200" cy="218" r="5"/><circle cx="240" cy="218" r="5"/>',
+ teddy:'<circle cx="220" cy="190" r="55" fill="#a96b42"/><circle cx="180" cy="145" r="24" fill="#a96b42"/><circle cx="260" cy="145" r="24" fill="#a96b42"/><circle cx="203" cy="183" r="5"/><circle cx="237" cy="183" r="5"/>',
+ astronaut:'<circle cx="220" cy="145" r="53" fill="#dff5ff" stroke="#fff" stroke-width="10"/><circle cx="220" cy="145" r="32" fill="#f4c39c"/><path d="M170 205q50-27 100 0l20 95H150Z" fill="#fff" stroke="#a9c7e7" stroke-width="7"/>',
+ alien:'<ellipse cx="220" cy="200" rx="52" ry="62" fill="#78d86c"/><path d="M190 150l-18-35m70 35l18-35" stroke="#78d86c" stroke-width="12"/><ellipse cx="202" cy="190" rx="8" ry="13"/><ellipse cx="238" cy="190" rx="8" ry="13"/>',
+ mermaid:'<circle cx="205" cy="133" r="36" fill="#f3c49f"/><path d="M170 135q-5-49 40-41q38 8 31 51q-26-24-51-21" fill="#e94e75"/><path d="M185 170q60 5 85 60q-30 50-80 25q-40-35-5-85" fill="#48c69d"/>',
+ family:'<circle cx="150" cy="160" r="30" fill="#f3c49f"/><path d="M120 195h60l15 90h-90z" fill="#4f8fe8"/><circle cx="245" cy="150" r="34" fill="#f3c49f"/><path d="M210 190h70l15 95h-100z" fill="#f1a34a"/>',
+ seedling:'<path d="M220 270v-80m0 45q-55-40-70-5q30 40 70 5m0-30q45-50 70-15q-30 40-70 15" fill="#55bd65" stroke="#39984c" stroke-width="6"/>',
+ flower:'<g fill="#ef7caf"><circle cx="220" cy="165" r="24"/><circle cx="190" cy="195" r="24"/><circle cx="250" cy="195" r="24"/><circle cx="220" cy="225" r="24"/><circle cx="220" cy="195" r="14" fill="#ffd85e"/></g>',
+ pearl:'<circle cx="220" cy="210" r="34" fill="#fff4c7" stroke="#fff" stroke-width="8"/>',
+ star:'<path d="M220 130l18 55 58 0-47 35 18 55-47-34-47 34 18-55-47-35h58z" fill="#ffe16b"/>'
+ };
+ const props={
+ paw:'<g fill="#9a6844"><circle cx="370" cy="230" r="13"/><circle cx="350" cy="207" r="8"/><circle cx="370" cy="200" r="8"/><circle cx="390" cy="207" r="8"/></g>',
+ path:'<path d="M280 300q80-80 180 0" fill="none" stroke="#d5b17c" stroke-width="28"/>',
+ sign:'<rect x="345" y="140" width="12" height="120" fill="#80593c"/><rect x="300" y="130" width="110" height="55" rx="8" fill="#fff" stroke="#80593c" stroke-width="5"/>',
+ rain:'<g stroke="#4b9ee8" stroke-width="6"><path d="M330 50l-15 30m50-45l-15 30m50-20l-15 30"/></g>',
+ heart:'<path d="M365 175q-45-55-80 0q0 40 80 90q80-50 80-90q-35-55-80 0" fill="#ef6684"/>',
+ house:'<path d="M320 190l70-65 70 65v90H320z" fill="#f5c27a" stroke="#9c6540" stroke-width="5"/><path d="M300 190l90-85 90 85" fill="none" stroke="#c65b4b" stroke-width="14"/>',
+ seed:'<ellipse cx="365" cy="240" rx="15" ry="26" fill="#9a643b"/>',soil:'<path d="M300 270h150" stroke="#80533c" stroke-width="30"/>',
+ watering:'<rect x="330" y="180" width="70" height="60" rx="10" fill="#58b6e8" stroke="#397fa8" stroke-width="5"/><path d="M400 190l40 20" stroke="#397fa8" stroke-width="9"/>',
+ water:'<path d="M320 245q55-25 110 0v28H320z" fill="#4cb8ef"/>',sun:'<circle cx="390" cy="70" r="38" fill="#ffe16b"/>',
+ butterfly:'<g fill="#8a73e8"><ellipse cx="360" cy="190" rx="18" ry="27"/><ellipse cx="400" cy="190" rx="18" ry="27"/></g>',
+ wheel:'<circle cx="370" cy="245" r="30" fill="#30384d"/><circle cx="370" cy="245" r="13" fill="#dce5ef"/>',
+ road:'<path d="M300 280h170" stroke="#777f92" stroke-width="45"/><path d="M320 280h130" stroke="#fff" stroke-width="5" stroke-dasharray="20 15"/>',
+ ball:'<circle cx="380" cy="220" r="40" fill="#f5d34e" stroke="#fff" stroke-width="5"/>',
+ brake:'<rect x="350" y="155" width="90" height="70" rx="12" fill="#e74c4c"/><path d="M395 168v30" stroke="#fff" stroke-width="8"/>',
+ wind:'<path d="M300 190h130m-100 30h90m-115 30h80" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+ cloud:'<g fill="#fff"><circle cx="360" cy="180" r="30"/><circle cx="395" cy="165" r="40"/><circle cx="430" cy="185" r="28"/></g>',
+ bird:'<path d="M350 190q40-50 85 0q-45 45-85 0" fill="#4e9be9"/><path d="M430 190l25 10-25 10" fill="#f4a34a"/>',
+ string:'<path d="M380 150q40 60-30 120" fill="none" stroke="#777" stroke-width="4"/>',
+ jar:'<rect x="340" y="170" width="85" height="105" rx="12" fill="#bdeaff" fill-opacity=".6" stroke="#6c9db4" stroke-width="5"/><rect x="350" y="155" width="65" height="18" fill="#9b704e"/>',
+ lowwater:'<path d="M350 250h65v20h-65z" fill="#4cb8ef"/>',stones:'<g fill="#8998a8"><ellipse cx="365" cy="245" rx="18" ry="10"/><ellipse cx="400" cy="225" rx="17" ry="10"/></g>',
+ jarfull:'<path d="M345 205h75v65h-75z" fill="#4cb8ef" fill-opacity=".8"/>',
+ question:'<circle cx="390" cy="180" r="38" fill="#fff" stroke="#e3a74d" stroke-width="5"/><path d="M378 170q0-22 22-18q22 6 5 25" fill="none" stroke="#e3a74d" stroke-width="8"/>',
+ teddy:'<circle cx="390" cy="220" r="35" fill="#a96b42"/><circle cx="365" cy="192" r="14" fill="#a96b42"/><circle cx="415" cy="192" r="14" fill="#a96b42"/>',
+ bed:'<rect x="315" y="210" width="145" height="50" rx="10" fill="#d38b68"/><rect x="325" y="185" width="55" height="35" rx="8" fill="#fff"/>',
+ toybox:'<rect x="320" y="205" width="130" height="65" rx="10" fill="#e5a34f"/><path d="M310 205h150" stroke="#9b633b" stroke-width="12"/>',
+ hug:'<path d="M340 210q40-60 80 0q-40 65-80 0" fill="#ef8a9f"/>',
+ rocket:'<path d="M380 130q50 60 0 120q-50-60 0-120" fill="#e7eaf5" stroke="#8c95b0" stroke-width="5"/><circle cx="380" cy="190" r="14" fill="#67b8e8"/>',
+ telescope:'<path d="M335 170l95 40-12 24-95-40z" fill="#6574a0"/><path d="M380 220l-25 65m50-55l25 55" stroke="#6574a0" stroke-width="7"/>',
+ stars:'<g fill="#ffe16b"><circle cx="365" cy="150" r="9"/><circle cx="425" cy="230" r="7"/><circle cx="390" cy="190" r="12"/></g>',
+ moon:'<path d="M395 130q-65 45 0 100q-60 10-75-45q5-65 75-55" fill="#fff1a8"/>',
+ alien:'<ellipse cx="385" cy="205" rx="38" ry="48" fill="#78d86c"/><path d="M365 165l-15-25m55 25l15-25" stroke="#78d86c" stroke-width="9"/><circle cx="372" cy="195" r="6"/><circle cx="398" cy="195" r="6"/>',
+ planet:'<circle cx="390" cy="210" r="42" fill="#b68bea"/><ellipse cx="390" cy="210" rx="65" ry="18" fill="none" stroke="#f4d68a" stroke-width="8"/>',
+ park:'<circle cx="390" cy="165" r="45" fill="#3e9b57"/><rect x="383" y="195" width="14" height="70" fill="#80593c"/>',
+ basket:'<path d="M330 210h100l-12 65h-76z" fill="#c78b4f"/><path d="M345 210q35-75 70 0" fill="none" stroke="#9b633b" stroke-width="8"/>',
+ blanket:'<path d="M315 240h140v45H315z" fill="#ef6d8c"/><path d="M350 240v45m40-45v45" stroke="#fff" stroke-width="5"/>',
+ music:'<path d="M375 155v75m40-95v75" stroke="#6655df" stroke-width="8"/>',
+ fish:'<path d="M335 205q45-55 90 0q-45 55-90 0l-25-25v50z" fill="#55c4d8"/>',
+ shell:'<path d="M330 255q0-85 60-85t60 85z" fill="#f5c7e0" stroke="#fff" stroke-width="5"/><path d="M390 180v70m-30-60l15 60m45-60l-15 60" stroke="#d98db9" stroke-width="5"/>',
+ rock:'<path d="M325 255l25-60 55-20 45 45-20 50H340z" fill="#8d98a7"/>',
+ pearl:'<circle cx="390" cy="220" r="24" fill="#fff4c7" stroke="#fff" stroke-width="7"/>',
+ plate:'<ellipse cx="390" cy="245" rx="60" ry="20" fill="#fff" stroke="#8aa0b7" stroke-width="5"/>',
+ footprints:'<g fill="#8d9b75"><ellipse cx="355" cy="220" rx="10" ry="20"/><ellipse cx="410" cy="250" rx="10" ry="20"/></g>',
+ tree:'<rect x="370" y="190" width="18" height="75" fill="#80593c"/><circle cx="380" cy="155" r="55" fill="#3e9b57"/>',
+ leaves:'<g fill="#4cae58"><ellipse cx="365" cy="220" rx="32" ry="13"/><ellipse cx="415" cy="240" rx="32" ry="13"/></g>'
+ };
+ const underwater=story.title==="The Mermaid's Treasure",space=story.title==="The Little Space Explorer";
+ const bg=space?'#17205d':underwater?'#0d568e':['#9cddff','#b7e7ff','#c6e9ff','#a8dfff'][n%4];
+ const floor=space?'#292b72':underwater?'#1676a5':'#78c96f';
+ const heroSvg=people[hero]||people.star,propSvg=props[prop]||props.sun;
+ return '<svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+story.title+' scene '+(n+1)+'"><rect width="480" height="320" rx="24" fill="'+bg+'"/><circle cx="395" cy="58" r="30" fill="'+(space||underwater?'#d6e6ff':'#ffe16b')+'"/><path d="M0 245Q110 205 230 245T480 235V320H0Z" fill="'+floor+'"/><g>'+heroSvg+'</g><g>'+propSvg+'</g></svg>';
+}function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").innerHTML=makeStoryScene(story,activeStoryPage);$("storyPicture").setAttribute("aria-label",story.title+" scene "+(activeStoryPage+1));$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
 function openStory(index){activeStory=index;activeStoryPage=0;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=false;renderStoryPage(true);}
 function showStoryLibrary(){if("speechSynthesis"in window)speechSynthesis.cancel();$("home").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;}
 const storyGrid=$("miniStoriesGrid");
