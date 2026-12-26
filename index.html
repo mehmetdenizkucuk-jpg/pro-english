@@ -623,7 +623,7 @@ $("closeTasks").addEventListener("click",()=>{$("taskPanel").hidden=true;});
 let phoneGame=0,phoneQuestionIndex=0,phoneCorrect="";
 const gameSets=[
  {title:"Choose the correct meaning",items:[["Dog","Köpek"],["Cat","Kedi"],["Apple","Elma"],["Blue","Mavi"],["Book","Kitap"]]},
- {title:"Which animal is this? 🐘",items:[["Elephant","Fil"],["Lion","Aslan"],["Rabbit","Tavşan"],["Frog","Kurbağa"]]},
+ {title:"Which animal is this?",items:[["🐶","Dog","Köpek"],["🐱","Cat","Kedi"],["🐘","Elephant","Fil"],["🦁","Lion","Aslan"],["🐯","Tiger","Kaplan"],["🐵","Monkey","Maymun"],["🐰","Rabbit","Tavşan"],["🦒","Giraffe","Zürafa"],["🐻","Bear","Ayı"],["🐸","Frog","Kurbağa"],["🐢","Turtle","Kaplumbağa"],["🐧","Penguin","Penguen"],["🦊","Fox","Tilki"],["🐥","Chick","Civciv"]]},
  {title:"Complete the word: C _ T",items:[["CAT","CAT"],["DOG","DOG"],["SUN","SUN"],["PIG","PIG"]]},
  {title:"Listen and choose",items:[["Apple","Elma"],["Dog","Köpek"],["Red","Kırmızı"],["Fish","Balık"]]},
  {title:"Build the word: D O _",items:[["DOG","DOG"],["CAT","CAT"],["PEN","PEN"],["BOX","BOX"]]},
@@ -632,19 +632,28 @@ const gameSets=[
  {title:"Find the food: 🍎",items:[["Apple","Elma"],["Bread","Ekmek"],["Milk","Süt"],["Egg","Yumurta"]]},
  {title:"Quick pick: 🐸",items:[["Frog","Kurbağa"],["Bear","Ayı"],["Bird","Kuş"],["Fish","Balık"]]}
 ];
+let phoneAnimalOrder=[];
 function startPhoneGame(gameIndex){
  phoneGame=gameIndex;phoneQuestionIndex=0;
+ if(phoneGame===1){phoneAnimalOrder=gameSets[1].items.map((_,i)=>i).sort(()=>Math.random()-.5);}
  $("phoneGames").hidden=true;$("phonePlayArea").hidden=false;
  showPhoneQuestion();
 }
 function showPhoneQuestion(){
- const g=gameSets[phoneGame],item=g.items[phoneQuestionIndex%g.items.length];phoneCorrect=item[1];
- $("phoneQuestion").textContent=phoneGame===0?g.title+": "+item[0]:g.title;
- let opts=[item[1]];for(const x of g.items){if(x[1]!==item[1]&&opts.length<4)opts.push(x[1]);}
+ const g=gameSets[phoneGame];
+ const animal=phoneGame===1;
+ const item=animal?g.items[phoneAnimalOrder[phoneQuestionIndex%phoneAnimalOrder.length]]:g.items[phoneQuestionIndex%g.items.length];
+ phoneCorrect=animal?item[1]:item[1];
+ $("phoneQuestion").textContent=animal?g.title+" "+item[0]:(phoneGame===0?g.title+": "+item[0]:g.title);
+ let opts=[phoneCorrect];
+ const candidates=animal?g.items.map(x=>x[1]):g.items.map(x=>x[1]);
+ const shuffled=candidates.filter(v=>v!==phoneCorrect).sort(()=>Math.random()-.5);
+ while(opts.length<Math.min(4,candidates.length)&&shuffled.length)opts.push(shuffled.shift());
  opts.sort(()=>Math.random()-.5);
  $("phoneAnswers").innerHTML="";
  opts.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className="secondary";b.style.padding="12px 5px";b.addEventListener("click",()=>{$("phoneFeedback").textContent=v===phoneCorrect?"⭐ Great job! +5 points":"Try again!";if(v===phoneCorrect){playerProgress.xp+=5;savePlayerProgress();}});$("phoneAnswers").appendChild(b);});
- $("phoneFeedback").textContent="";if(phoneGame===3&&"speechSynthesis"in window){const u=new SpeechSynthesisUtterance(item[0]);u.lang="en-US";speechSynthesis.speak(u);}
+ $("phoneFeedback").textContent="";
+ if("speechSynthesis"in window&&(phoneGame===3||animal)){const u=new SpeechSynthesisUtterance(animal?item[1]:item[0]);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u);}
 }
 document.querySelectorAll(".phone-game").forEach(b=>b.addEventListener("click",()=>startPhoneGame(Number(b.dataset.game))));
 $("phoneNext").addEventListener("click",()=>{phoneQuestionIndex++;showPhoneQuestion();});
