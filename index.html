@@ -336,7 +336,7 @@ try{const saved=JSON.parse(localStorage.getItem(progressKey)||"null");if(saved)p
 function updatePlayerProgress(){
  const level=Math.min(9,Math.max(0,(playerProgress.streak||0)-1));
  const current=levelInfo[level], next=levelInfo[Math.min(level+1,levelInfo.length-1)];
- $("playerAvatar").textContent=current.avatar;
+ $("topCharacter").textContent=current.avatar;
  $("levelBackdrop").textContent=current.scene;
  $("playerProgress").style.background=current.bg;
  $("playerProgress").style.borderColor=current.border;
