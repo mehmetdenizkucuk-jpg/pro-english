@@ -1013,15 +1013,15 @@ function buildGameSets(){
  const mixed=[...allTopicItems,...colorItems,...firstWords];
  const shuffled=a=>[...a].sort(()=>Math.random()-.5);
  return [
-  {title:"Choose the correct word",items:shuffled(mixed)},
+  {title:"Choose the correct meaning",items:shuffled(topicWords.GREETING)},
   {title:"Which animal is this?",items:shuffled(topicWords.ANIMALS)},
-  {title:"Complete the word",items:shuffled([...topicWords.ANIMALS,...topicWords.FOOD,...topicWords.THINGS])},
-  {title:"Listen and choose",items:shuffled(mixed)},
-  {title:"Build the word",items:shuffled([...topicWords.ANIMALS,...topicWords.FOOD,...topicWords.VEGETABLES,...topicWords.THINGS])},
+  {title:"Complete the word",items:shuffled(topicWords.SHAPES)},
+  {title:"Listen and choose",items:shuffled(firstWords)},
+  {title:"Build the word",items:shuffled(topicWords["HOME OBJECTS"])},
   {title:"Find the color",items:shuffled(colorItems)},
   {title:"Which number is this?",items:shuffled(numberItems)},
   {title:"Find the food",items:shuffled(topicWords.FOOD)},
-  {title:"Quick pick",items:shuffled([...topicWords.ANIMALS,...topicWords.VEGETABLES,...topicWords.SHAPES])}
+  {title:"Quick pick",items:shuffled(topicWords.FAMILY)}
  ];
 }
 let gameSets=buildGameSets();
