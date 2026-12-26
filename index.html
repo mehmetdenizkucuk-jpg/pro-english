@@ -540,6 +540,59 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
 .phone-game:disabled{opacity:.38;filter:grayscale(1)}
  .phone-game{background:#f5f6ff;color:#202344;border-radius:14px;padding:12px 4px;font-size:13px;line-height:1.5;min-height:78px}
 #gameTopBar button{font-size:13px}
+
+/* RESPONSIVE FIT: adapt every screen to the usable device viewport */
+:root{--nav-height:54px;--nav-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+html,body{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden}
+body{min-height:0}
+header{flex:0 0 auto}
+main{height:0;min-height:0;flex:1 1 auto;overflow:hidden;padding:clamp(5px,1vh,12px) clamp(8px,1.5vw,18px) calc(var(--nav-height) + var(--nav-bottom) + 8px)!important}
+main>section:not([hidden]){min-height:0;max-height:100%;overflow:hidden}
+#home{height:100%!important;min-height:0!important;background-size:100% 100%!important;background-position:center!important}
+#home>div{max-width:100%;max-height:100%}
+#home button{min-height:clamp(42px,6.5vh,60px)!important;padding:8px 14px!important}
+#lessonArea{height:100%;min-height:0;overflow:hidden;gap:5px}
+#gameTopBar{flex:0 0 auto;min-height:38px}
+#continueScreen,#colorScreen,#colorLessonScreen,#topicLessonScreen,#languageScreen{height:100%;min-height:0;max-height:100%;overflow:hidden;gap:clamp(4px,.8vh,9px);padding:clamp(7px,1.2vh,14px) clamp(9px,1.5vw,18px) calc(var(--nav-height) + var(--nav-bottom) + 8px)!important}
+#topicLessonScreen{justify-content:flex-start!important}
+#topicLessonScreen>div:first-child{font-size:clamp(25px,4vh,40px)!important;line-height:1!important;margin:0!important;flex:0 0 auto}
+#topicHeading{font-size:clamp(19px,3vh,28px)!important;line-height:1.1!important;margin:0!important;flex:0 0 auto}
+#topicLessonScreen>p{font-size:clamp(11px,1.7vh,15px)!important;line-height:1.15!important;margin:0 0 2px!important;flex:0 0 auto}
+#topicLessonScreen>div[style*="max-width:440px"]{width:min(520px,100%);max-width:520px!important;flex:1 1 auto;min-height:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,.7vh,8px);padding:clamp(6px,1vh,12px)!important;margin:0 auto!important}
+#topicEmoji{width:min(25vh,38vw,230px)!important;height:min(25vh,38vw,230px)!important;max-width:100%!important;max-height:25vh!important;flex:0 1 auto;min-height:0!important;margin:0 auto!important;background-size:400% 300%!important}
+#topicEnglish{font-size:clamp(24px,4.2vh,38px)!important;line-height:1.05!important;margin:0!important;flex:0 0 auto}
+#topicTurkish{font-size:clamp(14px,2.2vh,19px)!important;line-height:1.1!important;margin:0 0 2px!important;flex:0 0 auto}
+#topicListenBtn{min-height:clamp(40px,6vh,54px)!important;padding:6px 18px!important;font-size:clamp(14px,2vh,17px)!important;flex:0 0 auto}
+#topicProgress{margin:2px 0 0!important;font-size:clamp(12px,1.8vh,15px)!important;flex:0 0 auto}
+#topicLessonScreen>div[style*="max-width:440px"]>div:last-child{width:100%}
+#colorLessonScreen .lesson{min-height:0;max-height:100%;overflow:hidden}
+#colorLessonScreen #featuredColor{max-height:25vh!important}
+#colorSwatch{width:min(25vh,35vw,220px)!important;height:min(25vh,35vw,220px)!important}
+#topicBackBtn,#topicNextBtn,#topicHomeBtn,#colorBackBtn,#colorsBackBtn,#colorNextBtn,#topBackBtn,#topHomeBtn,#continueBtn{height:var(--nav-height)!important;min-height:var(--nav-height)!important;bottom:var(--nav-bottom)!important}
+@media(max-height:760px){
+ header{padding:4px 10px!important}
+ #topicLessonScreen>div[style*="max-width:440px"]{padding:5px!important}
+ #topicEmoji{width:min(19vh,32vw,170px)!important;height:min(19vh,32vw,170px)!important;max-height:19vh!important}
+ #topicListenBtn{min-height:38px!important}
+ #topicBackBtn,#topicNextBtn,#topicHomeBtn{height:48px!important;min-height:48px!important}
+ :root{--nav-height:48px}
+}
+@media(max-width:600px){
+ #home{background-size:cover!important;background-position:center!important}
+ #topicLessonScreen>div[style*="max-width:440px"]{width:100%}
+ #topicEmoji{width:min(23vh,45vw,210px)!important;height:min(23vh,45vw,210px)!important;max-height:23vh!important}
+ #topicBackBtn,#topicNextBtn,#topicHomeBtn{width:clamp(82px,25vw,108px)!important;font-size:clamp(11px,2vw,15px)!important}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #topicLessonScreen{gap:2px!important}
+ #topicLessonScreen>div:first-child{display:none}
+ #topicLessonScreen>p{display:none}
+ #topicEmoji{width:min(25vh,26vw,150px)!important;height:min(25vh,26vw,150px)!important;max-height:25vh!important}
+ #topicLessonScreen>div[style*="max-width:440px"]{gap:2px!important}
+ #topicEnglish{font-size:22px!important}
+ #topicTurkish{font-size:13px!important}
+}
+
 </style>
 <footer>Pro English · Short sentences, big progress 💜</footer>
 <script>
