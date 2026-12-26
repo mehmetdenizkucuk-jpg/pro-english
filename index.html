@@ -361,7 +361,7 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs>
 <defs>
  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff8a83"/><stop offset="1" stop-color="#d92f48"/></linearGradient>
  <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#8bdcff"/><stop offset="1" stop-color="#2876d5"/></linearGradient>
@@ -420,7 +420,7 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
 <g id="xylophone"><rect x="38" y="72" width="184" height="124" rx="14" fill="#d9e7fa" stroke="#657ba6" stroke-width="6"/><g stroke="#fff" stroke-width="3"><rect x="53" y="90" width="24" height="85" rx="7" fill="#e95e6c"/><rect x="83" y="82" width="24" height="93" rx="7" fill="#f4a64c"/><rect x="113" y="73" width="24" height="102" rx="7" fill="#f4d34f"/><rect x="143" y="82" width="24" height="93" rx="7" fill="#65bd86"/><rect x="173" y="90" width="24" height="85" rx="7" fill="#5799e2"/></g><path d="m78 36 90 190" stroke="#865a3d" stroke-width="9" stroke-linecap="round"/></g>
 <g id="yellow"><circle cx="130" cy="130" r="90" fill="#ffd84d" stroke="#d8a52d" stroke-width="7"/><path d="M75 97q22-25 44-4" stroke="#fff6c3" stroke-width="10" fill="none" stroke-linecap="round"/></g>
 <g id="zipper"><rect x="75" y="24" width="110" height="210" rx="14" fill="#6381b2" stroke="#3c527e" stroke-width="7"/><path d="M103 36v177m54-177v177" stroke="#e4efff" stroke-width="7" stroke-dasharray="9 8"/><path d="M130 98h40v45h-40Z" fill="#f4b64e" stroke="#98651e" stroke-width="5"/><circle cx="150" cy="121" r="7" fill="#fff0b4"/></g>
-</svg>
+</defs></svg>
 
 <header>
   <div class="logo">LET'S LEARN ENGLISH</div>
@@ -1424,7 +1424,7 @@ const alphabetLessons=[
 ];
 let alphabetIndex=0;
 const alphabetPictures=["apple","ball","cat","dog","egg","fish","goat","hat","icecream","juice","kite","lion","moon","nose","orange","puppy","queen","rabbit","sun","tiger","umbrella","violin","whale","xray","yo-yo","zebra"];
-function renderAlphabet(speak=true){const item=alphabetLessons[alphabetIndex];$("alphabetLetter").textContent=item[0]+" "+item[0].toLowerCase();const picture=$("alphabetVisual");picture.innerHTML=`<svg viewBox="0 0 260 260" role="img" aria-label="${item[1][0].trim()} illustration" style="width:100%;height:100%;max-width:250px;max-height:250px;display:block;overflow:visible"><use href="#${alphabetPictures[alphabetIndex]}"></use></svg>`;picture.setAttribute("aria-label",item[1][0].trim()+" illustration");$("alphabetExamples").innerHTML="";item[1].forEach(word=>{const card=document.createElement("div");card.className="alphabet-word";const name=document.createElement("strong");name.textContent=word.trim();const hint=document.createElement("span");hint.textContent=item[0]+" is for "+word.trim();card.append(name,hint);$("alphabetExamples").appendChild(card);});$("alphabetProgress").textContent="Letter "+(alphabetIndex+1)+" of 26";$("alphabetNext").textContent=alphabetIndex===25?"START AGAIN ↻":"NEXT →";if(speak)speakAlphabet();}
+function renderAlphabet(speak=true){const item=alphabetLessons[alphabetIndex];$("alphabetLetter").textContent=item[0]+" "+item[0].toLowerCase();const picture=$("alphabetVisual");picture.innerHTML=`<svg viewBox="0 0 260 260" role="img" aria-label="${item[1][0].trim()} illustration" style="width:100%;height:100%;max-width:250px;max-height:250px;display:block;overflow:visible"><use href="#${alphabetPictures[alphabetIndex]}" xlink:href="#${alphabetPictures[alphabetIndex]}"></use></svg>`;picture.setAttribute("aria-label",item[1][0].trim()+" illustration");$("alphabetExamples").innerHTML="";item[1].forEach(word=>{const card=document.createElement("div");card.className="alphabet-word";const name=document.createElement("strong");name.textContent=word.trim();const hint=document.createElement("span");hint.textContent=item[0]+" is for "+word.trim();card.append(name,hint);$("alphabetExamples").appendChild(card);});$("alphabetProgress").textContent="Letter "+(alphabetIndex+1)+" of 26";$("alphabetNext").textContent=alphabetIndex===25?"START AGAIN ↻":"NEXT →";if(speak)speakAlphabet();}
 function speakAlphabet(){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const item=alphabetLessons[alphabetIndex];const u=new SpeechSynthesisUtterance(item[0]+". "+item[1].join(". "));u.lang="en-US";u.rate=.78;window.speechSynthesis.speak(u);}
 function showAlphabet(){if("speechSynthesis"in window)speechSynthesis.cancel();$("home").hidden=true;$("home").style.display="none";$("lessonArea").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=true;$("alphabetScreen").hidden=false;$("alphabetScreen").style.display="flex";alphabetIndex=0;renderAlphabet(true);}
 function closeAlphabet(){if("speechSynthesis"in window)speechSynthesis.cancel();$("alphabetScreen").hidden=true;$("alphabetScreen").style.display="none";$("home").hidden=false;$("home").style.display="";}
