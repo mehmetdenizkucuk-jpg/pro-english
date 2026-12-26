@@ -1009,7 +1009,7 @@ function showColor(n, speak=false){
  const c=colorWords[activeColor];
  $("colorSwatch").style.background=c.hex;
  $("colorEnglish").textContent=c.en.toUpperCase();
- $("colorTurkish").textContent=c.tr;
+ $("colorTurkish").textContent=displayNativeTranslation(c.en,c.tr);
  document.querySelectorAll(".color-tile").forEach((b,i)=>{
    b.style.outline=i===activeColor?"3px solid #5b5ce2":"none";
    b.style.transform=i===activeColor?"scale(1.04)":"scale(1)";
@@ -1032,6 +1032,24 @@ const topicWords = {
  GREETING:[["👋","Hello!","Merhaba!"],["😊","How are you?","Nasılsın?"],["🙂","I'm fine.","İyiyim."],["🌞","Good morning!","Günaydın!"],["🌙","Good night!","İyi geceler!"],["🙏","Please.","Lütfen."],["💛","Thank you!","Teşekkürler!"],["👋","Goodbye!","Hoşça kal!"]]
 };
 let activeTopicItems=[],activeTopicIndex=0,activeTopicName="";
+const arabicTranslations={
+"Red":"أحمر","Blue":"أزرق","Yellow":"أصفر","Green":"أخضر","Purple":"بنفسجي","Orange":"برتقالي","White":"أبيض","Black":"أسود",
+"Dog":"كلب","Cat":"قطة","Elephant":"فيل","Lion":"أسد","Tiger":"نمر","Monkey":"قرد","Rabbit":"أرنب","Giraffe":"زرافة","Bear":"دب","Frog":"ضفدع","Turtle":"سلحفاة","Penguin":"بطريق",
+"Circle":"دائرة","Square":"مربع","Triangle":"مثلث","Rectangle":"مستطيل","Star":"نجمة","Heart":"قلب","Oval":"شكل بيضاوي","Diamond":"معين",
+"Chair":"كرسي","Bed":"سرير","Door":"باب","Window":"نافذة","Sofa":"أريكة","Mirror":"مرآة","Fridge":"ثلاجة","Lamp":"مصباح","TV":"تلفاز","Broom":"مكنسة","Plate":"طبق","Toy":"لعبة",
+"One":"واحد","Two":"اثنان","Three":"ثلاثة","Four":"أربعة","Five":"خمسة","Six":"ستة","Seven":"سبعة","Eight":"ثمانية","Nine":"تسعة","Ten":"عشرة",
+"Apple":"تفاحة","Banana":"موز","Strawberry":"فراولة","Grapes":"عنب","Watermelon":"بطيخ","Pineapple":"أناناس","Pear":"كمثرى","Peach":"خوخ","Mango":"مانجو","Cherries":"كرز","Kiwi":"كيوي",
+"Carrot":"جزر","Tomato":"طماطم","Cucumber":"خيار","Broccoli":"بروكلي","Corn":"ذرة","Potato":"بطاطس","Onion":"بصل","Pepper":"فلفل","Lettuce":"خس","Eggplant":"باذنجان","Garlic":"ثوم","Beans":"فاصوليا",
+"Train":"قطار","Car":"سيارة","Airplane":"طائرة","Bicycle":"دراجة","Ball":"كرة","Books":"كتب","Backpack":"حقيبة ظهر","Teddy bear":"دبدوب","Kite":"طائرة ورقية","Puzzle":"أحجية","Crayon":"قلم تلوين","Yo-yo":"يويو",
+"Mother":"أم","Father":"أب","Brother":"أخ","Sister":"أخت","Grandmother":"جدة","Grandfather":"جد","Baby":"طفل","Family":"عائلة",
+"Hello!":"مرحبًا!","How are you?":"كيف حالك؟","I'm fine.":"أنا بخير.","Good morning!":"صباح الخير!","Good night!":"تصبح على خير!","Please.":"من فضلك.","Thank you!":"شكرًا لك!","Goodbye!":"إلى اللقاء!"
+};
+function displayNativeTranslation(english,fallback){
+ const native=$("nativeLanguage")?.value||"Turkish";
+ if(native==="Arabic")return arabicTranslations[english]||"";
+ if(native==="Turkish")return fallback||"";
+ return fallback||"";
+}
 function showTopicItem(speak=true){
  const item=activeTopicItems[activeTopicIndex];if(!item)return;
  const visual=$("topicEmoji");
@@ -1051,7 +1069,7 @@ function showTopicItem(speak=true){
    visual.style.cssText="width:min(42vh,72vw,300px);height:min(42vh,72vw,300px);max-height:42vh;display:flex;align-items:center;justify-content:center;font-size:clamp(150px,28vh,220px);line-height:1;margin:0 auto 8px;filter:drop-shadow(0 12px 12px #27365a25);";
    visual.textContent=item[0];
  }
- $("topicEnglish").textContent=item[1];$("topicTurkish").textContent=item[2];
+ $("topicEnglish").textContent=item[1];$("topicTurkish").textContent=displayNativeTranslation(item[1],item[2]);
  $("topicProgress").textContent=(activeTopicIndex+1)+" / "+activeTopicItems.length;
  $("topicFill").style.width=((activeTopicIndex+1)/activeTopicItems.length*100)+"%";
  if(speak && "speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(item[1]);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u);}
