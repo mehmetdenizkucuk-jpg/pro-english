@@ -823,7 +823,9 @@ const topicWords = {
  SHAPES:[["⚪","Circle","Daire"],["🟥","Square","Kare"],["🔺","Triangle","Üçgen"],["▭","Rectangle","Dikdörtgen"],["⭐","Star","Yıldız"],["💗","Heart","Kalp"],["⬭","Oval","Oval"],["💎","Diamond","Eşkenar dörtgen"]],
  "HOME OBJECTS":[["🪑","Chair","Sandalye"],["🛏️","Bed","Yatak"],["🚪","Door","Kapı"],["🪟","Window","Pencere"],["🛋️","Sofa","Kanepe"],["🪞","Mirror","Ayna"],["🧊","Fridge","Buzdolabı"],["💡","Lamp","Lamba"],["📺","TV","Televizyon"],["🧹","Broom","Süpürge"],["🍽️","Plate","Tabak"],["🧸","Toy","Oyuncak"]],
  NUMBERS:[["1️⃣","One","Bir"],["2️⃣","Two","İki"],["3️⃣","Three","Üç"],["4️⃣","Four","Dört"],["5️⃣","Five","Beş"],["6️⃣","Six","Altı"],["7️⃣","Seven","Yedi"],["8️⃣","Eight","Sekiz"],["9️⃣","Nine","Dokuz"],["🔟","Ten","On"]],
- FOOD:[["🍎","Apple","Elma"],["🍌","Banana","Muz"],["🍞","Bread","Ekmek"],["🧀","Cheese","Peynir"],["🥚","Egg","Yumurta"],["🥛","Milk","Süt"],["🍕","Pizza","Pizza"],["🍓","Strawberry","Çilek"],["🍇","Grapes","Üzüm"],["🥕","Carrot","Havuç"],["🍦","Ice cream","Dondurma"],["🍪","Cookie","Kurabiye"]],
+ FOOD:[["🍎","Apple","Elma"],["🍌","Banana","Muz"],["🍓","Strawberry","Çilek"],["🍇","Grapes","Üzüm"],["🍊","Orange","Portakal"],["🍉","Watermelon","Karpuz"],["🍍","Pineapple","Ananas"],["🍐","Pear","Armut"],["🍑","Peach","Şeftali"],["🥭","Mango","Mango"],["🍒","Cherries","Kiraz"],["🥝","Kiwi","Kivi"]],
+ VEGETABLES:[["🥕","Carrot","Havuç"],["🍅","Tomato","Domates"],["🥒","Cucumber","Salatalık"],["🥦","Broccoli","Brokoli"],["🌽","Corn","Mısır"],["🥔","Potato","Patates"],["🧅","Onion","Soğan"],["🫑","Pepper","Biber"],["🥬","Lettuce","Marul"],["🍆","Eggplant","Patlıcan"],["🧄","Garlic","Sarımsak"],["🫘","Beans","Fasulye"]],
+ THINGS:[["🚂","Train","Tren"],["🚗","Car","Araba"],["✈️","Airplane","Uçak"],["🚲","Bicycle","Bisiklet"],["⚽","Ball","Top"],["📚","Books","Kitaplar"],["🎒","Backpack","Sırt çantası"],["🧸","Teddy bear","Oyuncak ayı"],["🪁","Kite","Uçurtma"],["🧩","Puzzle","Yapboz"],["🖍️","Crayon","Pastel boya"],["🪀","Yo-yo","Yoyo"]],
  FAMILY:[["👩","Mother","Anne"],["👨","Father","Baba"],["👦","Brother","Erkek kardeş"],["👧","Sister","Kız kardeş"],["👵","Grandmother","Büyükanne"],["👴","Grandfather","Büyükbaba"],["👶","Baby","Bebek"],["👨‍👩‍👦","Family","Aile"]],
  GREETING:[["👋","Hello!","Merhaba!"],["😊","How are you?","Nasılsın?"],["🙂","I'm fine.","İyiyim."],["🌞","Good morning!","Günaydın!"],["🌙","Good night!","İyi geceler!"],["🙏","Please.","Lütfen."],["💛","Thank you!","Teşekkürler!"],["👋","Goodbye!","Hoşça kal!"]]
 };
@@ -858,6 +860,11 @@ function openTopic(topic){
  $("topicHeading").textContent="Let's learn "+topic+"!";
  showTopicItem(false);window.scrollTo(0,0);
 }
+function chooseCoverTopic(topic){
+ if(topic==="COLORS"){$("colorScreen").hidden=true;$("topicLessonScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);window.scrollTo(0,0);return;}
+ openTopic(topic);
+}
+document.querySelectorAll(".cover-hotspot").forEach(btn=>btn.addEventListener("click",()=>chooseCoverTopic(btn.dataset.topic)));
 document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("click",()=>{
  const topic=btn.dataset.topic;
  if(topic==="COLORS"){$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);window.scrollTo(0,0);return;}
