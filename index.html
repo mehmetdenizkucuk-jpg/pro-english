@@ -835,7 +835,7 @@ function showTopicItem(speak=true){
  const visual=$("topicEmoji");
  const isAnimals=activeTopicName==="ANIMALS";
  const isFood=activeTopicName==="FOOD";
- if(isAnimals||isFood){
+ if(isAnimals){
    const col=activeTopicIndex%4,row=Math.floor(activeTopicIndex/4);
    const sprite=isAnimals
      ? "assets/FEB8C786-D5EA-4E43-A232-37605EAC72E5.png"
