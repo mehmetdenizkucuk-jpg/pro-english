@@ -836,7 +836,32 @@ const miniStories=[
 ];
 let activeStory=0,activeStoryPage=0;
 function sayStoryPage(){if(!$("soundToggle").checked||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(miniStories[activeStory].pages[activeStoryPage][0]);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u);}
-function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").innerHTML=storyArt[story.art];$("storyPicture").setAttribute("aria-label",story.title+" illustration");$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
+function makeStoryScene(story,pageIndex){
+ const source=storyArt[story.art];
+ const doc=new DOMParser().parseFromString(source,"image/svg+xml");
+ const svg=doc.documentElement;
+ // Give each page a different, deliberate camera framing instead of repeating
+ // the identical full-book illustration on every sentence.
+ const views=[
+  "0 0 480 320","55 0 370 320","105 0 300 320",
+  "0 35 480 285","70 30 350 280","130 0 300 320","0 0 480 320"
+ ];
+ svg.setAttribute("viewBox",views[pageIndex%views.length]);
+ svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+ const page=story.pages[pageIndex][0].toLowerCase();
+ const scene=document.createElementNS("http://www.w3.org/2000/svg","g");
+ scene.setAttribute("class","story-page-scene");
+ scene.setAttribute("opacity","0.98");
+ // Add a small page-specific visual cue, while keeping the book's own characters/art.
+ const cue=document.createElementNS("http://www.w3.org/2000/svg","g");
+ cue.setAttribute("fill","#fff7cf");cue.setAttribute("opacity","0.9");
+ const x=[40,425,385,65,420,55,240][pageIndex%7], y=[55,70,250,65,210,90,25][pageIndex%7];
+ const star=document.createElementNS("http://www.w3.org/2000/svg","path");
+ star.setAttribute("d",`M ${x} ${y-10} l 4 8 9 2 -9 3 -4 9 -4 -9 -9 -3 9 -2 Z`);
+ cue.appendChild(star);svg.appendChild(cue);
+ return new XMLSerializer().serializeToString(svg);
+}
+function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").innerHTML=makeStoryScene(story,activeStoryPage);$("storyPicture").setAttribute("aria-label",story.title+" scene "+(activeStoryPage+1));$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
 function openStory(index){activeStory=index;activeStoryPage=0;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=false;renderStoryPage(true);}
 function showStoryLibrary(){if("speechSynthesis"in window)speechSynthesis.cancel();$("home").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;}
 const storyGrid=$("miniStoriesGrid");
