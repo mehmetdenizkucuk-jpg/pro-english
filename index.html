@@ -632,21 +632,28 @@ const gameSets=[
  {title:"Find the food: 🍎",items:[["Apple","Elma"],["Bread","Ekmek"],["Milk","Süt"],["Egg","Yumurta"]]},
  {title:"Quick pick: 🐸",items:[["Frog","Kurbağa"],["Bear","Ayı"],["Bird","Kuş"],["Fish","Balık"]]}
 ];
-let phoneAnimalOrder=[];
+let phoneAnimalOrder=[],phoneQuestionOrder=[];
 function startPhoneGame(gameIndex){
  phoneGame=gameIndex;phoneQuestionIndex=0;
- if(phoneGame===1){phoneAnimalOrder=gameSets[1].items.map((_,i)=>i).sort(()=>Math.random()-.5);}
+ phoneQuestionOrder=gameSets[phoneGame].items.map((_,i)=>i).sort(()=>Math.random()-.5);
+ if(phoneGame===1)phoneAnimalOrder=[...phoneQuestionOrder];
  $("phoneGames").hidden=true;$("phonePlayArea").hidden=false;
  showPhoneQuestion();
 }
 function showPhoneQuestion(){
  const g=gameSets[phoneGame];
  const animal=phoneGame===1;
- const item=animal?g.items[phoneAnimalOrder[phoneQuestionIndex%phoneAnimalOrder.length]]:g.items[phoneQuestionIndex%g.items.length];
- phoneCorrect=animal?item[1]:item[1];
- $("phoneQuestion").textContent=animal?g.title+" "+item[0]:(phoneGame===0?g.title+": "+item[0]:g.title);
+ const order=phoneQuestionOrder.length?phoneQuestionOrder:g.items.map((_,i)=>i);
+ const item=g.items[order[phoneQuestionIndex%order.length]];
+ phoneCorrect=item[1];
+ let prompt=g.title;
+ if(animal)prompt=g.title+" "+item[0];
+ else if(phoneGame===2){const word=item[0];const missing=word.length>2?1:0;prompt="Complete the word: "+word.slice(0,missing)+"_ "+word.slice(missing+1);}
+ else if(phoneGame===0)prompt=g.title+": "+item[0];
+ else if(phoneGame===4){const word=item[0];prompt="Build the word: "+word.slice(0,-1)+"_";}
+ $("phoneQuestion").textContent=prompt;
+ const candidates=g.items.map(x=>x[1]);
  let opts=[phoneCorrect];
- const candidates=animal?g.items.map(x=>x[1]):g.items.map(x=>x[1]);
  const shuffled=candidates.filter(v=>v!==phoneCorrect).sort(()=>Math.random()-.5);
  while(opts.length<Math.min(4,candidates.length)&&shuffled.length)opts.push(shuffled.shift());
  opts.sort(()=>Math.random()-.5);
