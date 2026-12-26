@@ -280,6 +280,15 @@ button:focus-visible{outline:3px solid #ffbf3f;outline-offset:3px}
  #lessonContent .phrase{font-size:26px!important}
 }
 
+/* LARGE, CONSISTENT WORD ART ACROSS ALL LESSONS */
+#lessonContent .emoji{font-size:clamp(120px,30vh,204px)!important;line-height:1!important;filter:drop-shadow(0 12px 12px #27365a25)}
+#featuredColor{padding:10px!important}
+#colorSwatch{width:min(336px,38vh)!important;height:min(336px,38vh)!important;border-radius:34px!important}
+#topicEmoji{filter:drop-shadow(0 12px 12px #27365a25)}
+#topicLessonScreen>div[style*="max-width:440px"]{padding:clamp(8px,1.5vh,16px)!important}
+@media(max-height:740px){
+ #lessonContent .emoji{font-size:clamp(105px,24vh,165px)!important}
+}
 /* CONSISTENT PAGE FRAME AND FIXED BOTTOM NAVIGATION */
 :root{--nav-bottom:calc(10px + env(safe-area-inset-bottom,0px));--nav-height:58px}
 main{padding-bottom:calc(var(--nav-height) + var(--nav-bottom) + 10px)!important}
@@ -754,9 +763,9 @@ function showTopicItem(speak=true){
  if(activeTopicName==="ANIMALS"){
    const col=activeTopicIndex%4,row=Math.floor(activeTopicIndex/4);
    visual.textContent="";
-   visual.style.cssText="width:min(220px,68vw);height:min(220px,68vw);margin:0 auto 10px;background-image:url('assets/animals-sprite.webp');background-repeat:no-repeat;background-size:400% 300%;background-position:"+([0,33.333,66.667,100][col])+"% "+([0,50,100][row])+"%;";
+   visual.style.cssText="width:min(660px,42vh,72vw);height:min(660px,42vh,72vw);max-height:42vh;margin:0 auto 8px;background-image:url('assets/animals-sprite.webp');background-repeat:no-repeat;background-size:400% 300%;background-position:"+([0,33.333,66.667,100][col])+"% "+([0,50,100][row])+"%;filter:drop-shadow(0 12px 12px #27365a25);";
  }else{
-   visual.style.cssText="font-size:82px;margin-bottom:10px";
+   visual.style.cssText="width:min(660px,42vh,72vw);height:min(660px,42vh,72vw);max-height:42vh;display:flex;align-items:center;justify-content:center;font-size:clamp(120px,30vh,246px);line-height:1;margin:0 auto 8px;filter:drop-shadow(0 12px 12px #27365a25);";
    visual.textContent=item[0];
  }
  $("topicEnglish").textContent=item[1];$("topicTurkish").textContent=item[2];
