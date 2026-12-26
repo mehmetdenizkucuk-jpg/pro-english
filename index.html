@@ -327,6 +327,20 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
  #colorBackBtn,#topicHomeBtn,#topHomeBtn{right:calc(50% - 360px)!important}
  #colorsBackBtn,#topicBackBtn,#topBackBtn{left:calc(50% - 360px)!important}
 }
+
+/* ALPHABET ENTRY + LESSON */
+#alphabetOpen{position:absolute;top:12px;left:12px;z-index:3;min-height:42px;padding:8px 14px;border-radius:14px;background:linear-gradient(135deg,#fff,#e9eaff);color:#5149b8;border:2px solid #fff;font-size:14px;box-shadow:0 4px 0 #37319a33}
+#alphabetScreen{height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f3f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2vh,24px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
+#alphabetTop{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#alphabetLetter{font-size:clamp(76px,19vh,150px);line-height:1;font-weight:1000;letter-spacing:-5px;color:#6255dc;text-shadow:0 7px 0 #e3dfff}
+#alphabetExamples{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.alphabet-word{background:#fff;border:2px solid #e5e8fa;border-radius:20px;padding:12px 18px;min-width:125px;box-shadow:0 6px 0 #27305b0a}
+.alphabet-word strong{display:block;font-size:clamp(21px,3.5vh,30px);color:#252950}
+.alphabet-word span{font-size:clamp(12px,1.8vh,15px);color:#687493}
+#alphabetActions{display:flex;gap:9px;width:min(500px,100%)}
+#alphabetActions button{flex:1;min-width:0}
+#alphabetProgress{font-size:13px;font-weight:850;color:#687493}
+@media(max-width:430px){#alphabetOpen{top:7px;left:7px;min-height:36px;padding:5px 9px;font-size:12px}#alphabetExamples{gap:7px}.alphabet-word{min-width:112px;padding:10px}}
 </style>
 </head>
 <body>
@@ -337,6 +351,7 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
 </header>
 <main>
   <section class="home" id="home" style="position:relative;text-align:center;padding:0;overflow:hidden;border-radius:22px;min-height:clamp(360px,62vw,560px);background-image:url('assets/03BE269E-6702-4486-AB6D-4AE861FB2907.png');background-size:cover;background-position:center">
+    <button type="button" id="alphabetOpen">🔤 ALPHABET</button>
     
     <div style="position:absolute;left:0;right:0;bottom:22px;display:grid;gap:10px;max-width:270px;margin:auto;padding:0 12px">
       <button type="button" class="primary" id="playBtn" onclick="document.getElementById(&quot;home&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonArea&quot;).style.display=&quot;block&quot;;document.getElementById(&quot;continueScreen&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;languageScreen&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonPrompt&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonContent&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;colorScreen&quot;).style.display=&quot;block&quot;;window.scrollTo(0,0);" style="font-size:21px;padding:16px;box-shadow:0 5px 0 #393aa8">▶ PLAY</button>
@@ -356,6 +371,15 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
       </label>
       <p style="font-size:12px;color:var(--muted);margin:10px 0 0">You can turn the spoken English on or off here.</p>
     </div>
+  </section>
+
+  <section id="alphabetScreen" hidden>
+    <div id="alphabetTop"><button type="button" class="secondary" id="alphabetBack">← BACK</button><div style="text-align:center;font-weight:950;color:#292b59;font-size:clamp(18px,3vh,26px)">Alphabet</div><button type="button" class="secondary" id="alphabetHome">⌂ HOME</button></div>
+    <div style="text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);width:100%">
+      <div id="alphabetLetter">A a</div><div id="alphabetExamples"></div>
+      <div id="alphabetProgress">Letter 1 of 26</div>
+    </div>
+    <div id="alphabetActions"><button type="button" class="secondary" id="alphabetListen">🔊 LISTEN</button><button type="button" class="next" id="alphabetNext">NEXT →</button></div>
   </section>
   <section id="miniSentencesScreen" hidden style="height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2.2vh,24px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(8px,1.5vh,14px)">
     <div style="width:100%;display:flex;align-items:center;justify-content:space-between">
@@ -1315,6 +1339,18 @@ document.querySelectorAll(".phone-game").forEach(b=>b.addEventListener("click",(
 $("phoneNext").addEventListener("click",()=>{phoneQuestionIndex++;showPhoneQuestion();});
 $("phoneGamesBack").addEventListener("click",()=>{$("phonePlayArea").hidden=true;$("phoneGames").hidden=false;});
 $("closePhone").addEventListener("click",()=>{$("phoneModal").hidden=true;});
+
+// Alphabet: 26 letters with simple English examples and spoken pronunciation.
+const alphabetLessons=[
+["A",["apple","astronaut"]],["B",["ball","baby"]],["C",["cat","cup"]],["D",["dog","duck"]],["E",["egg","elephant"]],["F",["fish","frog"]],["G",["goat","grapes"]],["H",["hat","horse"]],["I",["ice cream","igloo"]],["J",["juice","jump"]],["K",["kite","king"]],["L",["lion","leaf"]],["M",["moon","monkey"]],["N",["nose","nest"]],["O",["orange","octopus"]],["P",["puppy","pizza"]],["Q",["queen","quilt"]],["R",["rabbit","rainbow"]],["S",["sun","star"]],["T",["tiger","train"]],["U",["umbrella","up"]],["V",[" van","violin"]],["W",["whale","water"]],["X",["x-ray","xylophone"]],["Y",["yo-yo","yellow"]],["Z",["zebra","zipper"]]
+];
+let alphabetIndex=0;
+function renderAlphabet(speak=true){const item=alphabetLessons[alphabetIndex];$("alphabetLetter").textContent=item[0]+" "+item[0].toLowerCase();$("alphabetExamples").innerHTML="";item[1].forEach(word=>{const card=document.createElement("div");card.className="alphabet-word";const name=document.createElement("strong");name.textContent=word.trim();const hint=document.createElement("span");hint.textContent=item[0]+" is for "+word.trim();card.append(name,hint);$("alphabetExamples").appendChild(card);});$("alphabetProgress").textContent="Letter "+(alphabetIndex+1)+" of 26";$("alphabetNext").textContent=alphabetIndex===25?"START AGAIN ↻":"NEXT →";if(speak)speakAlphabet();}
+function speakAlphabet(){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const item=alphabetLessons[alphabetIndex];const u=new SpeechSynthesisUtterance(item[0]+". "+item[1].join(". "));u.lang="en-US";u.rate=.78;window.speechSynthesis.speak(u);}
+function showAlphabet(){if("speechSynthesis"in window)speechSynthesis.cancel();$("home").hidden=true;$("home").style.display="none";$("lessonArea").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=true;$("alphabetScreen").hidden=false;$("alphabetScreen").style.display="flex";alphabetIndex=0;renderAlphabet(true);}
+function closeAlphabet(){if("speechSynthesis"in window)speechSynthesis.cancel();$("alphabetScreen").hidden=true;$("alphabetScreen").style.display="none";$("home").hidden=false;$("home").style.display="";}
+$("alphabetOpen").addEventListener("click",showAlphabet);$("alphabetBack").addEventListener("click",closeAlphabet);$("alphabetHome").addEventListener("click",closeAlphabet);$("alphabetListen").addEventListener("click",speakAlphabet);$("alphabetNext").addEventListener("click",()=>{alphabetIndex=(alphabetIndex+1)%alphabetLessons.length;renderAlphabet(true);});
+
 renderTaskDock();
 let phoneMilestone=Math.floor((playerProgress.xp||0)/50);
 const originalMarkLessonDone=markLessonDone;
