@@ -520,8 +520,8 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
   </div>
   </section>
 </main>
-<aside id="taskDock" aria-label="Learning tasks" style="position:fixed;right:0;top:34%;z-index:900;display:flex;align-items:flex-start;gap:0">
- <button id="taskTab" type="button" style="border:0;border-radius:14px 0 0 14px;background:#5b5ce2;color:white;padding:14px 9px;font-weight:900;writing-mode:vertical-rl;transform:rotate(180deg);box-shadow:0 5px 18px #20234433">📋 TASKS</button>
+<aside id="taskDock" aria-label="Mini Sentences shortcut" style="position:fixed;right:0;top:16%;bottom:auto;z-index:900;display:flex;align-items:flex-start;gap:0">
+ <button id="taskTab" type="button" aria-label="Open Mini Sentences" title="Mini Sentences" style="width:42px;height:58px;min-height:58px;border:0;border-radius:16px 0 0 16px;background:linear-gradient(180deg,#6457df,#8b6fe9);color:white;padding:8px 5px;font-size:25px;font-weight:900;box-shadow:0 5px 18px #20234433">←</button>
  <div id="taskPanel" hidden style="width:min(260px,72vw);max-height:62vh;overflow:auto;background:#fff;color:#202344;border:2px solid #e6e8f5;border-right:0;border-radius:16px 0 0 16px;padding:12px;box-shadow:0 8px 28px #20234433">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🎯 My tasks</strong><button id="closeTasks" type="button" class="secondary" style="padding:4px 9px">✕</button></div>
   <p style="font-size:12px;color:#68708d;margin:0 0 10px">Learn a topic to unlock its game!</p>
@@ -1041,7 +1041,7 @@ function completeLearningTask(topic){
  const t=taskDefinitions.find(x=>x.topic===topic);
  if(t){$("phoneModal").hidden=false;startPhoneGame(t.game);}
 }
-$("taskTab").addEventListener("click",()=>{$("taskPanel").hidden=!$("taskPanel").hidden;});
+$("taskTab").addEventListener("click",showMiniSentences);
 $("closeTasks").addEventListener("click",()=>{$("taskPanel").hidden=true;});
 let phoneGame=0,phoneQuestionIndex=0,phoneCorrect="";
 function buildGameSets(){
