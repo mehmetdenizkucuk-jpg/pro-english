@@ -341,8 +341,9 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
     <div style="position:absolute;left:0;right:0;bottom:22px;display:grid;gap:10px;max-width:270px;margin:auto;padding:0 12px">
       <button type="button" class="primary" id="playBtn" onclick="document.getElementById(&quot;home&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonArea&quot;).style.display=&quot;block&quot;;document.getElementById(&quot;continueScreen&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;languageScreen&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonPrompt&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonContent&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;colorScreen&quot;).style.display=&quot;block&quot;;window.scrollTo(0,0);" style="font-size:21px;padding:16px;box-shadow:0 5px 0 #393aa8">▶ PLAY</button>
       <button type="button" class="secondary" id="settingsBtn" style="font-size:17px;padding:14px;box-shadow:0 5px 0 #c9cbed">⚙️ SETTINGS</button>
+      <button type="button" class="secondary" id="miniSentencesOpen" style="font-size:15px;padding:12px">📝 MINI SENTENCES</button>
+      <button type="button" class="secondary" id="miniStoriesOpen" style="font-size:17px;padding:12px;background:linear-gradient(135deg,#fff3c9,#ffe2a3);color:#6846a7">📚 MINI STORIES</button>
     </div>
-    <button type="button" id="miniSentencesOpen" class="secondary" style="position:relative;z-index:3;width:100%;min-height:48px;padding:8px 12px;border:2px solid #fff;border-radius:15px;background:linear-gradient(135deg,#fff,#eaf2ff);color:#5149c8;box-shadow:0 4px 0 #3943a833,0 7px 14px #18204a20;font-size:clamp(13px,1.7vw,16px);line-height:1.15">📖 MINI SENTENCES</button>
     <div id="settingsPanel" hidden style="position:absolute;z-index:2;left:50%;bottom:130px;transform:translateX(-50%);width:min(290px,88%);margin:0;background:white;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;box-shadow:0 8px 24px #18204a33">
       <div style="font-weight:800;margin-bottom:10px">Settings</div>
       <label style="display:block;font-size:13px;font-weight:800;margin:8px 0 5px">🗣️ My language</label>
@@ -368,6 +369,15 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
       <button type="button" id="miniSentenceReplay" class="secondary" style="min-height:48px;padding:9px 24px;font-size:17px">🔊 LISTEN AGAIN</button>
     </div>
     <button type="button" id="miniSentenceNext" class="primary" style="width:min(420px,100%);min-height:clamp(52px,8vh,66px);font-size:clamp(17px,2.5vh,21px);font-weight:950">NEXT SENTENCE →</button>
+  </section>
+  <section id="miniStoriesLibrary" hidden style="height:100%;min-height:0;overflow:auto;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2vh,22px)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px"><button id="storiesHome" class="secondary" type="button">⌂ HOME</button><strong style="font-size:clamp(19px,3vh,27px)">📚 Mini Stories</strong><span style="width:65px"></span></div>
+    <p style="text-align:center;color:#687493;font-weight:700;margin:0 0 14px">Choose a story to begin!</p><div id="miniStoriesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></div>
+  </section>
+  <section id="miniStoryReader" hidden style="height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2vh,22px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px">
+    <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px"><button id="storyBack" class="secondary" type="button">← BOOKS</button><strong id="storyTitle" style="text-align:center">The Lost Puppy</strong><button id="storyHome" class="secondary" type="button">⌂ HOME</button></div>
+    <div style="width:min(650px,100%);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div id="storySentence" style="width:100%;text-align:center;color:#292b59;font-size:clamp(25px,5.2vh,46px);font-weight:950;line-height:1.18;padding:8px 4px">A puppy runs away.</div><div id="storyPicture" role="img" aria-label="Story illustration" style="width:min(390px,76vw);height:clamp(160px,34vh,300px);display:flex;align-items:center;justify-content:center;border-radius:28px;background:radial-gradient(circle at 50% 38%,#fff 0,#eef2ff 72%,#e4eaff 100%);border:3px solid #fff;box-shadow:0 8px 24px #3943a822;font-size:clamp(90px,20vh,170px)">🐶</div><button type="button" id="storyReplay" class="secondary">🔊 LISTEN AGAIN</button></div>
+    <div style="width:100%;display:flex;justify-content:center;gap:8px;align-items:center"><span id="storyProgress" style="font-weight:800;color:#687493">1 / 7</span><button type="button" id="storyNext" class="primary" style="min-width:190px">NEXT →</button></div>
   </section>
   <section id="lessonArea" hidden>
   <div id="gameTopBar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;position:sticky;top:6px;z-index:20;margin:0 0 12px">
@@ -800,6 +810,31 @@ $("speakBtn").addEventListener("click",()=>{
  if(!("speechSynthesis" in window)){alert("Audio is not supported in this browser.");return;}
  window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(deck[index].en);u.lang="en-US";u.rate=.85;window.speechSynthesis.speak(u);
 });
+const miniStories=[
+{title:"The Lost Puppy",cover:"🐶",pages:[["A puppy runs away.","🐕💨"],["The puppy walks far away.","🐾🌳"],["The puppy is lost.","🐶❓"],["The puppy is scared.","🐶😟"],["A girl sees the puppy.","👧🐶"],["The girl helps the puppy.","👧🤝🐶"],["The puppy goes home.","🏡🐶❤️"]]},
+{title:"The Magic Seed",cover:"🌱",pages:[["A girl finds a seed.","👧🌰"],["She puts it in the soil.","🪴"],["She gives it water.","💧🌱"],["The sun shines.","☀️"],["A little plant grows.","🌱"],["A big flower blooms.","🌻"],["She is happy.","😊🌻"]]},
+{title:"The Little Red Car",cover:"🚗",pages:[["Tom has a red car.","👦🚗"],["The car is small.","🚗"],["Tom drives to the park.","👦🚗🌳"],["He sees a ball.","⚽"],["The ball is on the road.","⚽🛣️"],["Tom stops the car.","🛑🚗"],["They play together.","👦⚽😊"]]},
+{title:"The Hungry Dinosaur",cover:"🦕",pages:[["A dinosaur is hungry.","🦕"],["It looks for food.","🦕🔎"],["It sees a big tree.","🌳"],["There are green leaves.","🍃"],["The dinosaur eats the leaves.","🦕🍃"],["Now it is full.","🦕😊"]]},
+{title:"The Rainbow Balloon",cover:"🎈",pages:[["A girl has a balloon.","👧🎈"],["The balloon flies away.","🎈💨"],["It goes up high.","🎈☁️"],["A bird sees the balloon.","🐦🎈"],["The bird brings it back.","🐦🎈"],["The girl is happy.","👧😊🎈"]]},
+{title:"The Clever Rabbit",cover:"🐰",pages:[["A rabbit is thirsty.","🐰"],["It finds an empty jar.","🐰🫙"],["There is water inside.","💧"],["The water is too low.","🫙"],["The rabbit drops in stones.","🐰🪨"],["The water comes up.","💧⬆️"],["The rabbit drinks.","🐰💧"]]},
+{title:"The Missing Teddy Bear",cover:"🧸",pages:[["Anna has a teddy bear.","👧🧸"],["Her teddy is missing.","🧸❓"],["She looks under the bed.","🛏️"],["She looks in the toy box.","🧸📦"],["She finds her teddy.","👧🧸"],["She gives it a hug.","🤗🧸"]]},
+{title:"The Little Space Explorer",cover:"🚀",pages:[["Ben has a toy rocket.","👦🚀"],["He looks at the stars.","👦✨"],["He dreams of space.","🌌"],["He sees the moon.","🌙"],["A friendly alien waves.","👽👋"],["Ben waves back.","👦👋"],["What a fun dream!","💫😊"]]},
+{title:"The Picnic Surprise",cover:"🧺",pages:[["The family goes to the park.","👨‍👩‍👧🌳"],["They bring a picnic basket.","🧺"],["They sit on the grass.","🌱"],["They see a little bird.","🐦"],["The bird sings a song.","🐦🎵"],["Everyone smiles.","😊"]]},
+{title:"The Mermaid's Treasure",cover:"🧜‍♀️",pages:[["A mermaid swims in the sea.","🧜‍♀️🌊"],["She sees a shiny shell.","🐚"],["The shell is under a rock.","🪨🐚"],["She moves the rock.","🧜‍♀️"],["A pearl is inside.","🦪✨"],["She shares it with a friend.","🧜‍♀️🧜‍♂️💖"]]}
+];
+let activeStory=0,activeStoryPage=0;
+function sayStoryPage(){if(!$("soundToggle").checked||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(miniStories[activeStory].pages[activeStoryPage][0]);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u);}
+function renderStoryPage(speak=true){const story=miniStories[activeStory],page=story.pages[activeStoryPage];$("storyTitle").textContent=story.title;$("storySentence").textContent=page[0];$("storyPicture").textContent=page[1];$("storyProgress").textContent=(activeStoryPage+1)+" / "+story.pages.length;$("storyNext").textContent=activeStoryPage===story.pages.length-1?"FINISH ✓":"NEXT →";if(speak)sayStoryPage();}
+function openStory(index){activeStory=index;activeStoryPage=0;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=false;renderStoryPage(true);}
+function showStoryLibrary(){if("speechSynthesis"in window)speechSynthesis.cancel();$("home").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;}
+const storyGrid=$("miniStoriesGrid");
+miniStories.forEach((story,i)=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.style.cssText="min-height:clamp(76px,12vh,112px);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(145deg,#fff,#fff3d9);color:#5149a8";const ico=document.createElement("span");ico.style.fontSize="clamp(27px,5vh,42px)";ico.textContent=story.cover;const title=document.createElement("span");title.style.fontSize="clamp(11px,1.7vh,15px)";title.textContent=story.title;b.append(ico,title);b.addEventListener("click",()=>openStory(i));storyGrid.appendChild(b);});
+$("miniStoriesOpen").addEventListener("click",showStoryLibrary);
+$("storiesHome").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoriesLibrary").hidden=true;$("home").hidden=false;});
+$("storyBack").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;});
+$("storyHome").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=true;$("home").hidden=false;});
+$("storyReplay").addEventListener("click",sayStoryPage);
+$("storyNext").addEventListener("click",()=>{if(activeStoryPage<miniStories[activeStory].pages.length-1){activeStoryPage++;renderStoryPage(true);}else{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;}});
 const miniSentenceDeck=[
  {en:"The boy runs.",picture:"🏃🏻‍♂️"},
  {en:"The girl reads.",picture:"👧🏻📖"},
