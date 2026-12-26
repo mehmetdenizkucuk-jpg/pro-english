@@ -390,6 +390,7 @@ function markLessonDone(){
    $("doneBtn").textContent="⭐ +10 XP · Daily tasks "+todayCount+"/3";
  }
  savePlayerProgress();
+ if(lessons.filter(x=>x.cat==="basics").every(x=>playerProgress.done&&playerProgress.done[x.en]))completeLearningTask("FIRST WORDS");
 }
 function render(){
  const item=deck[index]; $("topic").textContent=item.topic; $("emoji").textContent=item.emoji;
@@ -601,7 +602,7 @@ function renderTaskDock(){
    else{
     $("taskPanel").hidden=true;
     if(t.topic==="COLORS"){ $("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false); }
-    else if(t.topic==="FIRST WORDS"){ $("taskPanel").hidden=true;alert("First Words task: finish the First Words lesson to unlock this game."); }
+    else if(t.topic==="FIRST WORDS"){ $("taskPanel").hidden=true;$("home").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=true;const b=document.querySelector('[data-cat="basics"]');if(b)b.click();window.scrollTo(0,0); }
     else openTopic(t.topic);
    }
   });
