@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#5b5ce2">
 <title>Pro English</title>
 <style>
+/* Prevent accidental double-tap zoom while keeping pinch-to-zoom available. */
+html,body,button{touch-action:manipulation}
 [hidden]{display:none !important}
 :root{--purple:#5b5ce2;--ink:#202344;--muted:#68708d;--bg:#f5f6ff;--card:#fff;--line:#e7e9f6;--green:#22a477}
 *{box-sizing:border-box} body{margin:0;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;background:linear-gradient(145deg,#eef0ff,#f8fbff);color:var(--ink);min-height:100vh}
