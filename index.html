@@ -367,21 +367,18 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
     <p style="color:var(--muted);margin:0 0 24px">Are you ready, superstar?</p>
     <button type="button" class="next" id="continueBtn" style="font-size:21px;padding:17px 34px">CONTINUE ➜</button>
   </div>
-  <div id="colorScreen" hidden style="text-align:center;padding:28px 12px 34px">
-    <div style="font-size:54px;margin:4px 0 8px">📚🌟</div>
-    <div style="font-size:27px;font-weight:900;margin-bottom:8px">Choose a topic!</div>
-    <p style="color:var(--muted);margin:0 0 22px">What would you like to learn today?</p>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:440px;margin:0 auto">
-      <button type="button" class="topic-choice" data-topic="COLORS" style="background:#fff0f0;color:#bd3434;border:2px solid #ffd0d0;border-radius:18px;padding:20px 8px;font-size:19px">🎨<br>Colors</button>
-      <button type="button" class="topic-choice" data-topic="ANIMALS" style="background:#effaf0;color:#247a3a;border:2px solid #ccebd0;border-radius:18px;padding:20px 8px;font-size:19px">🐯<br>Animals</button>
-      <button type="button" class="topic-choice" data-topic="SHAPES" style="background:#f1efff;color:#5947b8;border:2px solid #d9d2ff;border-radius:18px;padding:20px 8px;font-size:19px">🔺<br>Shapes</button>
-      <button type="button" class="topic-choice" data-topic="HOME OBJECTS" style="background:#fff6e9;color:#9b5b16;border:2px solid #f5dfbd;border-radius:18px;padding:20px 8px;font-size:19px">🛋️<br>Home Objects</button>
-      <button type="button" class="topic-choice" data-topic="NUMBERS" style="background:#edf7ff;color:#28699d;border:2px solid #cde7fb;border-radius:18px;padding:20px 8px;font-size:19px">🔢<br>Numbers</button>
-      <button type="button" class="topic-choice" data-topic="FOOD" style="background:#fff0f7;color:#a33c72;border:2px solid #f4d0e2;border-radius:18px;padding:20px 8px;font-size:19px">🍎<br>Food</button>
-      <button type="button" class="topic-choice" data-topic="FAMILY" style="background:#fff4ed;color:#a45a32;border:2px solid #f2d8c8;border-radius:18px;padding:20px 8px;font-size:19px">👨‍👩‍👦<br>Family</button>
-      <button type="button" class="topic-choice" data-topic="GREETING" style="background:#eef9ff;color:#28718e;border:2px solid #cdeaf4;border-radius:18px;padding:20px 8px;font-size:19px">👋<br>Greetings</button>
+  <div id="colorScreen" hidden class="cover-topic-screen">
+    <div class="cover-topic-board" role="group" aria-label="Choose a learning topic">
+      <img src="assets/03BE269E-6702-4486-AB6D-4AE861FB2907.png" alt="Mehmet Deniz Pro English topic board" draggable="false">
+      <button type="button" class="cover-hotspot animals" data-topic="ANIMALS" aria-label="Animals"></button>
+      <button type="button" class="cover-hotspot fruits" data-topic="FOOD" aria-label="Fruits"></button>
+      <button type="button" class="cover-hotspot vegetables" data-topic="FOOD" aria-label="Vegetables"></button>
+      <button type="button" class="cover-hotspot colors" data-topic="COLORS" aria-label="Colors"></button>
+      <button type="button" class="cover-hotspot shapes" data-topic="SHAPES" aria-label="Shapes"></button>
+      <button type="button" class="cover-hotspot numbers" data-topic="NUMBERS" aria-label="Numbers"></button>
+      <button type="button" class="cover-hotspot home-objects" data-topic="HOME OBJECTS" aria-label="Home objects"></button>
+      <button type="button" class="cover-hotspot things" data-topic="HOME OBJECTS" aria-label="Things"></button>
     </div>
-    <button type="button" class="secondary" id="colorBackBtn" style="margin-top:24px;padding:13px 22px">⌂ Home</button>
   </div>
   <div id="colorLessonScreen" hidden style="padding:22px 10px 34px;text-align:center">
     <div style="font-size:48px;margin:2px 0 6px">🎨🌈</div>
@@ -592,6 +589,26 @@ main>section:not([hidden]){min-height:0;max-height:100%;overflow:hidden}
  #topicEnglish{font-size:22px!important}
  #topicTurkish{font-size:13px!important}
 }
+
+
+/* The illustrated Mehmet Deniz cover is the actual topic menu */
+#colorScreen.cover-topic-screen{height:100%;min-height:0;max-height:100%;padding:clamp(4px,1vh,12px)!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#colorScreen.cover-topic-screen[hidden]{display:none!important}
+.cover-topic-board{position:relative;width:min(100%,calc((100dvh - 190px)*1.78));height:min(100%,calc((100vw - 32px)/1.78));aspect-ratio:1.78/1;margin:auto;overflow:hidden;border-radius:clamp(12px,2vw,24px);box-shadow:0 10px 30px #26345a20}
+.cover-topic-board>img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cover-hotspot{position:absolute;z-index:2;border:0;border-radius:14px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cover-hotspot:focus-visible{outline:4px solid #fff;box-shadow:0 0 0 7px #5b5ce2}
+.cover-hotspot:active{background:#ffffff24;box-shadow:inset 0 0 0 4px #fff9}
+.cover-hotspot.animals{left:3.5%;top:25%;width:25%;height:30%}
+.cover-hotspot.fruits{left:28.5%;top:25%;width:22.5%;height:30%}
+.cover-hotspot.vegetables{left:51.5%;top:25%;width:25%;height:30%}
+.cover-hotspot.colors{left:77%;top:25%;width:20%;height:30%}
+.cover-hotspot.shapes{left:3.5%;top:57%;width:25%;height:32%}
+.cover-hotspot.numbers{left:28.5%;top:57%;width:22.5%;height:32%}
+.cover-hotspot.home-objects{left:51.5%;top:57%;width:25%;height:32%}
+.cover-hotspot.things{left:77%;top:57%;width:20%;height:32%}
+@media(max-width:700px){.cover-topic-board{width:100%;height:auto;aspect-ratio:1.78/1}.cover-hotspot{border-radius:8px}}
+@media(orientation:portrait){.cover-topic-board{width:min(100%,calc((100dvh - 190px)*1.78));height:auto;max-height:100%;aspect-ratio:1.78/1}}
 
 </style>
 <footer>Pro English · Short sentences, big progress 💜</footer>
