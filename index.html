@@ -359,6 +359,42 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
 .alphabet-word strong{font-size:clamp(16px,2.4vh,22px);color:#292b59}.alphabet-word span{font-size:11px;color:#7a83a0;font-weight:750}
 @media(max-height:650px){#alphabetVisual{height:clamp(110px,25vh,165px);min-height:100px;font-size:clamp(82px,18vh,125px)}#alphabetLetter{font-size:clamp(40px,8vh,60px)}}
 </style>
+
+<style id="mobile-page-scrolling-fix">
+/* Restore natural vertical scrolling on phones and tablets. */
+html,body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body{min-height:100dvh!important}
+main{
+  height:auto!important;
+  min-height:0!important;
+  flex:1 0 auto!important;
+  overflow:visible!important;
+}
+main>section:not([hidden]){
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+}
+#alphabetScreen{
+  height:auto!important;
+  min-height:calc(100dvh - 80px)!important;
+  overflow:visible!important;
+  justify-content:flex-start!important;
+}
+#alphabetScreen>div:nth-child(2){
+  flex:1 0 auto!important;
+  padding:16px 0!important;
+}
+</style>
+
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs>
