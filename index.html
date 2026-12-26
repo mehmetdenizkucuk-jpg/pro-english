@@ -1009,7 +1009,7 @@ function showColor(n, speak=false){
  const c=colorWords[activeColor];
  $("colorSwatch").style.background=c.hex;
  $("colorEnglish").textContent=c.en.toUpperCase();
- $("colorTurkish").textContent=displayNativeTranslation(c.en,c.tr);
+ displayNativeTranslation("colorTurkish",c.en,c.tr);
  document.querySelectorAll(".color-tile").forEach((b,i)=>{
    b.style.outline=i===activeColor?"3px solid #5b5ce2":"none";
    b.style.transform=i===activeColor?"scale(1.04)":"scale(1)";
@@ -1044,11 +1044,37 @@ const arabicTranslations={
 "Mother":"أم","Father":"أب","Brother":"أخ","Sister":"أخت","Grandmother":"جدة","Grandfather":"جد","Baby":"طفل","Family":"عائلة",
 "Hello!":"مرحبًا!","How are you?":"كيف حالك؟","I'm fine.":"أنا بخير.","Good morning!":"صباح الخير!","Good night!":"تصبح على خير!","Please.":"من فضلك.","Thank you!":"شكرًا لك!","Goodbye!":"إلى اللقاء!"
 };
-function displayNativeTranslation(english,fallback){
+const translationLanguageCodes={English:"en",Turkish:"tr",Arabic:"ar",Chinese:"zh-CN",Spanish:"es",Hindi:"hi",French:"fr",German:"de",Portuguese:"pt",Russian:"ru",Japanese:"ja",Korean:"ko",Bengali:"bn",Urdu:"ur",Indonesian:"id",Italian:"it",Dutch:"nl",Persian:"fa",Swahili:"sw",Vietnamese:"vi",Thai:"th",Greek:"el",Hebrew:"iw",Polish:"pl",Ukrainian:"uk",Tamil:"ta",Telugu:"te",Marathi:"mr"};
+const nativeTranslationCache={};
+let translationRequestId=0;
+async function displayNativeTranslation(elementId,english,fallback){
+ const el=$(elementId);if(!el)return;
  const native=$("nativeLanguage")?.value||"Turkish";
- if(native==="Arabic")return arabicTranslations[english]||"";
- if(native==="Turkish")return fallback||"";
- return fallback||"";
+ if(native==="English"){el.textContent="";return;}
+ if(native==="Turkish"){el.textContent=fallback||"";return;}
+ if(native==="Arabic"&&arabicTranslations[english]){el.textContent=arabicTranslations[english];return;}
+ const lang=translationLanguageCodes[native];
+ if(!lang){el.textContent=fallback||"";return;}
+ const requestId=++translationRequestId;
+ const cacheKey=lang+"|"+english;
+ if(nativeTranslationCache[cacheKey]){el.textContent=nativeTranslationCache[cacheKey];return;}
+ el.textContent="Translating…";
+ try{
+  const url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl="+encodeURIComponent(lang)+"&dt=t&q="+encodeURIComponent(english);
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Translation service unavailable");
+  const data=await response.json();
+  const translated=(data[0]||[]).map(part=>part[0]||"").join("").trim();
+  if(!translated)throw new Error("Empty translation");
+  nativeTranslationCache[cacheKey]=translated;
+  if(el.isConnected&&el.textContent==="Translating…")el.textContent=translated;
+ }catch(error){
+  if(el.isConnected&&el.textContent==="Translating…")el.textContent=fallback||"Translation unavailable";
+ }
+}
+function refreshVisibleNativeTranslation(){
+ if(!$("topicLessonScreen").hidden&&activeTopicItems[activeTopicIndex]){const item=activeTopicItems[activeTopicIndex];displayNativeTranslation("topicTurkish",item[1],item[2]);}
+ if(!$("colorLessonScreen").hidden){const item=colorWords[activeColor];if(item)displayNativeTranslation("colorTurkish",item.en,item.tr);}
 }
 function showTopicItem(speak=true){
  const item=activeTopicItems[activeTopicIndex];if(!item)return;
@@ -1069,7 +1095,7 @@ function showTopicItem(speak=true){
    visual.style.cssText="width:min(42vh,72vw,300px);height:min(42vh,72vw,300px);max-height:42vh;display:flex;align-items:center;justify-content:center;font-size:clamp(150px,28vh,220px);line-height:1;margin:0 auto 8px;filter:drop-shadow(0 12px 12px #27365a25);";
    visual.textContent=item[0];
  }
- $("topicEnglish").textContent=item[1];$("topicTurkish").textContent=displayNativeTranslation(item[1],item[2]);
+ $("topicEnglish").textContent=item[1];displayNativeTranslation("topicTurkish",item[1],item[2]);
  $("topicProgress").textContent=(activeTopicIndex+1)+" / "+activeTopicItems.length;
  $("topicFill").style.width=((activeTopicIndex+1)/activeTopicItems.length*100)+"%";
  if(speak && "speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(item[1]);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u);}
@@ -1157,6 +1183,7 @@ $("saveLanguageSettings").addEventListener("click",()=>{
  $("nativeLanguage").value=$("settingsNative").value;$("learnLanguage").value=$("settingsTarget").value;
  try{localStorage.setItem("proEnglishLanguages",JSON.stringify({native:$("nativeLanguage").value,target:$("learnLanguage").value}));}catch(e){}
  $("settingsPanel").hidden=true;
+ refreshVisibleNativeTranslation();
 });
 try{const lp=JSON.parse(localStorage.getItem("proEnglishLanguages")||"null");if(lp){$("nativeLanguage").value=lp.native;$("learnLanguage").value=lp.target;fillLanguageSettings();}}catch(e){}
 function syncTopCharacter(){const av=$("playerAvatar")?.textContent||levelInfo[Math.min(9,Math.max(0,(playerProgress.streak||0)-1))].avatar;$("topCharacter").textContent=av;}
