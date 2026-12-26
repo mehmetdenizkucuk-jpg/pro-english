@@ -211,6 +211,14 @@ button:focus-visible{outline:3px solid #ffbd4a;outline-offset:3px}
   </div>
   </section>
 </main>
+<aside id="taskDock" aria-label="Learning tasks" style="position:fixed;right:0;top:34%;z-index:900;display:flex;align-items:flex-start;gap:0">
+ <button id="taskTab" type="button" style="border:0;border-radius:14px 0 0 14px;background:#5b5ce2;color:white;padding:14px 9px;font-weight:900;writing-mode:vertical-rl;transform:rotate(180deg);box-shadow:0 5px 18px #20234433">📋 TASKS</button>
+ <div id="taskPanel" hidden style="width:min(260px,72vw);max-height:62vh;overflow:auto;background:#fff;color:#202344;border:2px solid #e6e8f5;border-right:0;border-radius:16px 0 0 16px;padding:12px;box-shadow:0 8px 28px #20234433">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🎯 My tasks</strong><button id="closeTasks" type="button" class="secondary" style="padding:4px 9px">✕</button></div>
+  <p style="font-size:12px;color:#68708d;margin:0 0 10px">Learn a topic to unlock its game!</p>
+  <div id="taskList" style="display:grid;gap:7px"></div>
+ </div>
+</aside>
 <div id="phoneModal" hidden style="position:fixed;inset:0;z-index:1000;background:#10152dcc;display:flex;align-items:center;justify-content:center;padding:14px">
   <div style="width:min(390px,100%);max-height:92vh;overflow:auto;background:#18213b;border:8px solid #303b59;border-radius:34px;padding:18px 14px;color:white;box-shadow:0 20px 60px #0008">
     <div style="width:70px;height:6px;border-radius:9px;background:#66708a;margin:0 auto 12px"></div>
@@ -231,7 +239,11 @@ button:focus-visible{outline:3px solid #ffbd4a;outline-offset:3px}
   </div>
 </div>
 <style>
-.phone-game{background:#f5f6ff;color:#202344;border-radius:14px;padding:12px 4px;font-size:13px;line-height:1.5;min-height:78px}
+#taskTab{font-size:13px;letter-spacing:.3px}
+.task-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f4f5ff;border-radius:11px;padding:8px;font-size:12px}
+.task-row button{font-size:11px;padding:6px 8px;white-space:nowrap}
+.phone-game:disabled{opacity:.38;filter:grayscale(1)}
+ .phone-game{background:#f5f6ff;color:#202344;border-radius:14px;padding:12px 4px;font-size:13px;line-height:1.5;min-height:78px}
 #gameTopBar button{font-size:13px}
 </style>
 <footer>Pro English · Short sentences, big progress 💜</footer>
@@ -478,7 +490,11 @@ document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("cl
  openTopic(topic);
 }));
 $("topicListenBtn").addEventListener("click",()=>showTopicItem(true));
-$("topicNextBtn").addEventListener("click",()=>{activeTopicIndex=(activeTopicIndex+1)%activeTopicItems.length;showTopicItem(true);});
+$("topicNextBtn").addEventListener("click",()=>{
+ if(activeTopicIndex===activeTopicItems.length-1){completeLearningTask(activeTopicName);activeTopicIndex=0;}
+ else activeTopicIndex++;
+ showTopicItem(true);
+});
 $("topicBackBtn").addEventListener("click",()=>{
  if("speechSynthesis" in window)speechSynthesis.cancel();
  $("topicLessonScreen").hidden=true;
@@ -502,7 +518,7 @@ $("colorsBackBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px"
 $("homeBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px 28px";
 document.querySelectorAll(".color-tile").forEach(btn=>btn.addEventListener("click",()=>showColor(Number(btn.dataset.index),true)));
 $("colorListenBtn").addEventListener("click",()=>showColor(activeColor,true));
-$("colorNextBtn").addEventListener("click",()=>showColor(activeColor+1,true));
+$("colorNextBtn").addEventListener("click",()=>{if(activeColor===colorWords.length-1){completeLearningTask("COLORS");showColor(0,true);}else showColor(activeColor+1,true);});
 $("colorsBackBtn").addEventListener("click",()=>{
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
  $("colorLessonScreen").hidden=true;$("colorScreen").hidden=false;window.scrollTo(0,0);
@@ -559,6 +575,50 @@ $("topBackBtn").addEventListener("click",()=>{
  else {$("colorScreen").hidden=false;}
  window.scrollTo(0,0);
 });
+const taskDefinitions=[
+ {topic:"ANIMALS",label:"🐾 Learn animals",game:1},
+ {topic:"SHAPES",label:"🔷 Learn shapes",game:2},
+ {topic:"HOME OBJECTS",label:"🏠 Home objects",game:4},
+ {topic:"NUMBERS",label:"🔢 Learn numbers",game:6},
+ {topic:"FOOD",label:"🍎 Learn food",game:7},
+ {topic:"FAMILY",label:"👨‍👩‍👦 Learn family",game:8},
+ {topic:"GREETING",label:"👋 Learn greetings",game:0},
+ {topic:"COLORS",label:"🌈 Learn colors",game:5},
+ {topic:"FIRST WORDS",label:"💬 First words",game:3}
+];
+let completedLearningTasks={};
+try{completedLearningTasks=JSON.parse(localStorage.getItem("proEnglishTasks")||"{}")||{};}catch(e){completedLearningTasks={};}
+function renderTaskDock(){
+ const list=$("taskList");if(!list)return;
+ list.innerHTML="";
+ taskDefinitions.forEach(t=>{
+  const done=!!completedLearningTasks[t.topic];
+  const row=document.createElement("div");row.className="task-row";
+  const label=document.createElement("span");label.textContent=(done?"✅ ":"🔒 ")+t.label;
+  const action=document.createElement("button");action.type="button";action.className=done?"secondary":"next";action.textContent=done?"Play game":"Learn";
+  action.addEventListener("click",()=>{
+   if(done){$("phoneModal").hidden=false;startPhoneGame(t.game);}
+   else{
+    $("taskPanel").hidden=true;
+    if(t.topic==="COLORS"){ $("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false); }
+    else if(t.topic==="FIRST WORDS"){ $("taskPanel").hidden=true;alert("First Words task: finish the First Words lesson to unlock this game."); }
+    else openTopic(t.topic);
+   }
+  });
+  row.append(label,action);list.appendChild(row);
+ });
+ document.querySelectorAll(".phone-game").forEach(b=>{const t=taskDefinitions.find(x=>x.game===Number(b.dataset.game));b.disabled=!!t&&!completedLearningTasks[t.topic];});
+}
+function completeLearningTask(topic){
+ if(!topic||completedLearningTasks[topic])return;
+ completedLearningTasks[topic]=true;
+ try{localStorage.setItem("proEnglishTasks",JSON.stringify(completedLearningTasks));}catch(e){}
+ renderTaskDock();
+ const t=taskDefinitions.find(x=>x.topic===topic);
+ if(t){$("phoneModal").hidden=false;startPhoneGame(t.game);}
+}
+$("taskTab").addEventListener("click",()=>{$("taskPanel").hidden=!$("taskPanel").hidden;});
+$("closeTasks").addEventListener("click",()=>{$("taskPanel").hidden=true;});
 let phoneGame=0,phoneQuestionIndex=0,phoneCorrect="";
 const gameSets=[
  {title:"Choose the correct meaning",items:[["Dog","Köpek"],["Cat","Kedi"],["Apple","Elma"],["Blue","Mavi"],["Book","Kitap"]]},
@@ -571,6 +631,11 @@ const gameSets=[
  {title:"Find the food: 🍎",items:[["Apple","Elma"],["Bread","Ekmek"],["Milk","Süt"],["Egg","Yumurta"]]},
  {title:"Quick pick: 🐸",items:[["Frog","Kurbağa"],["Bear","Ayı"],["Bird","Kuş"],["Fish","Balık"]]}
 ];
+function startPhoneGame(gameIndex){
+ phoneGame=gameIndex;phoneQuestionIndex=0;
+ $("phoneGames").hidden=true;$("phonePlayArea").hidden=false;
+ showPhoneQuestion();
+}
 function showPhoneQuestion(){
  const g=gameSets[phoneGame],item=g.items[phoneQuestionIndex%g.items.length];phoneCorrect=item[1];
  $("phoneQuestion").textContent=phoneGame===0?g.title+": "+item[0]:g.title;
@@ -580,10 +645,11 @@ function showPhoneQuestion(){
  opts.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className="secondary";b.style.padding="12px 5px";b.addEventListener("click",()=>{$("phoneFeedback").textContent=v===phoneCorrect?"⭐ Great job! +5 points":"Try again!";if(v===phoneCorrect){playerProgress.xp+=5;savePlayerProgress();}});$("phoneAnswers").appendChild(b);});
  $("phoneFeedback").textContent="";if(phoneGame===3&&"speechSynthesis"in window){const u=new SpeechSynthesisUtterance(item[0]);u.lang="en-US";speechSynthesis.speak(u);}
 }
-document.querySelectorAll(".phone-game").forEach(b=>b.addEventListener("click",()=>{phoneGame=Number(b.dataset.game);phoneQuestionIndex=0;$("phoneGames").hidden=true;$("phonePlayArea").hidden=false;showPhoneQuestion();}));
+document.querySelectorAll(".phone-game").forEach(b=>b.addEventListener("click",()=>startPhoneGame(Number(b.dataset.game))));
 $("phoneNext").addEventListener("click",()=>{phoneQuestionIndex++;showPhoneQuestion();});
 $("phoneGamesBack").addEventListener("click",()=>{$("phonePlayArea").hidden=true;$("phoneGames").hidden=false;});
 $("closePhone").addEventListener("click",()=>{$("phoneModal").hidden=true;});
+renderTaskDock();
 let phoneMilestone=Math.floor((playerProgress.xp||0)/50);
 const originalMarkLessonDone=markLessonDone;
 markLessonDone=function(){const oldXp=playerProgress.xp;originalMarkLessonDone();const next=Math.floor((playerProgress.xp||0)/50);if(next>phoneMilestone){phoneMilestone=next;$("phoneModal").hidden=false;}};
