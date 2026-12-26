@@ -203,6 +203,19 @@ button:focus-visible{outline:3px solid #ffbd4a;outline-offset:3px}
 </main>
 <footer>Pro English · Short sentences, big progress 💜</footer>
 <script>
+// iPad/iPhone Safari: block double-tap page zoom everywhere.
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function(event) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 350) {
+    event.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false, capture: true });
+document.addEventListener("dblclick", function(event) {
+  event.preventDefault();
+}, { passive: false, capture: true });
+
 const lessons = [
  {cat:"basics",topic:"FIRST WORDS",emoji:"👋",en:"Hello!",tr:"Merhaba!"},
  {cat:"basics",topic:"FIRST WORDS",emoji:"🙂",en:"How are you?",tr:"Nasılsın?"},
