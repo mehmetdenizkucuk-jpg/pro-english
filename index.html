@@ -342,6 +342,7 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
       <button type="button" class="primary" id="playBtn" onclick="document.getElementById(&quot;home&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonArea&quot;).style.display=&quot;block&quot;;document.getElementById(&quot;continueScreen&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;languageScreen&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonPrompt&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;lessonContent&quot;).style.display=&quot;none&quot;;document.getElementById(&quot;colorScreen&quot;).style.display=&quot;block&quot;;window.scrollTo(0,0);" style="font-size:21px;padding:16px;box-shadow:0 5px 0 #393aa8">▶ PLAY</button>
       <button type="button" class="secondary" id="settingsBtn" style="font-size:17px;padding:14px;box-shadow:0 5px 0 #c9cbed">⚙️ SETTINGS</button>
     </div>
+    <button type="button" id="miniSentencesOpen" class="next" style="position:absolute;right:clamp(10px,2.5vw,28px);top:50%;transform:translateY(-50%);z-index:3;width:clamp(92px,15vw,150px);min-height:clamp(88px,15vw,140px);padding:8px 5px;border:3px solid #fff;border-radius:22px;background:linear-gradient(145deg,#fff,#eaf2ff);color:#5149c8;box-shadow:0 7px 0 #3943a8,0 12px 24px #18204a35;font-size:clamp(12px,1.8vw,17px);line-height:1.2">🏫<br><span style="font-size:1.05em">MINI<br>SENTENCES</span></button>
     <div id="settingsPanel" hidden style="position:absolute;z-index:2;left:50%;bottom:130px;transform:translateX(-50%);width:min(290px,88%);margin:0;background:white;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;box-shadow:0 8px 24px #18204a33">
       <div style="font-weight:800;margin-bottom:10px">Settings</div>
       <label style="display:block;font-size:13px;font-weight:800;margin:8px 0 5px">🗣️ My language</label>
@@ -353,6 +354,22 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
         <input type="checkbox" id="soundToggle" checked style="width:18px;height:18px"> English voice on
       </label>
       <p style="font-size:12px;color:var(--muted);margin:10px 0 0">You can turn the spoken English on or off here.</p>
+    </div>
+  </section>
+  <section id="miniSentencesScreen" hidden style="height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(10px,2vh,22px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1vh,10px)">
+    <div style="font-size:clamp(25px,4vh,40px);line-height:1">🏫📚</div>
+    <h2 style="font-size:clamp(20px,3.2vh,30px);margin:0;color:#292b59">Mini Sentences</h2>
+    <p style="font-size:clamp(11px,1.6vh,14px);margin:0;color:#687493">Read a little English every day!</p>
+    <div style="width:min(520px,100%);display:grid;gap:clamp(5px,.9vh,9px);margin:clamp(3px,.7vh,8px) auto">
+      <div class="mini-sentence"><span>🐶</span><strong>The boy runs.</strong><small>Çocuk koşar.</small></div>
+      <div class="mini-sentence"><span>🐱</span><strong>The cat is small.</strong><small>Kedi küçüktür.</small></div>
+      <div class="mini-sentence"><span>🐕</span><strong>I see a dog.</strong><small>Bir köpek görüyorum.</small></div>
+      <div class="mini-sentence"><span>☀️</span><strong>The sun is hot.</strong><small>Güneş sıcaktır.</small></div>
+      <div class="mini-sentence"><span>📖</span><strong>Mehmet Deniz reads.</strong><small>Mehmet Deniz okur.</small></div>
+    </div>
+    <div style="display:flex;gap:8px;width:min(520px,100%)">
+      <button type="button" class="secondary" id="miniSentencesBack" style="flex:1;min-height:clamp(38px,6vh,52px)">← BACK</button>
+      <button type="button" class="primary" id="miniSentencesHome" style="flex:1;min-height:clamp(38px,6vh,52px)">⌂ HOME</button>
     </div>
   </section>
   <section id="lessonArea" hidden>
@@ -591,6 +608,12 @@ main>section:not([hidden]){min-height:0;max-height:100%;overflow:hidden}
 }
 
 
+/* Mini sentence school: compact cards that fit on iPad and desktop */
+.mini-sentence{display:grid;grid-template-columns:clamp(30px,4vh,42px) 1fr auto;align-items:center;gap:clamp(6px,1vw,12px);padding:clamp(6px,1.1vh,11px) clamp(8px,1.3vw,14px);border:1px solid #e3e8fa;border-radius:14px;background:#fff;box-shadow:0 4px 12px #29365d0c;min-width:0}
+.mini-sentence span{font-size:clamp(20px,3vh,29px);text-align:center}
+.mini-sentence strong{font-size:clamp(13px,2.1vh,19px);color:#24294f;line-height:1.15}
+.mini-sentence small{font-size:clamp(10px,1.5vh,13px);color:#78819f;text-align:right}
+@media(max-width:430px){.mini-sentence{grid-template-columns:30px 1fr;gap:5px}.mini-sentence small{grid-column:2;text-align:left;margin-top:-3px}}
 /* The illustrated Mehmet Deniz cover is the actual topic menu */
 #colorScreen.cover-topic-screen{height:100%;min-height:0;max-height:100%;padding:clamp(4px,1vh,12px)!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #colorScreen.cover-topic-screen[hidden]{display:none!important}
@@ -780,6 +803,21 @@ $("speakBtn").addEventListener("click",()=>{
  if(!("speechSynthesis" in window)){alert("Audio is not supported in this browser.");return;}
  window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(deck[index].en);u.lang="en-US";u.rate=.85;window.speechSynthesis.speak(u);
 });
+function showMiniSentences(){
+ $("home").hidden=true;$("home").style.display="none";
+ $("lessonArea").hidden=true;$("miniSentencesScreen").hidden=false;
+ $("miniSentencesScreen").style.display="flex";
+ $("taskPanel").hidden=true;
+}
+function closeMiniSentences(){
+ $("miniSentencesScreen").hidden=true;$("miniSentencesScreen").style.display="none";
+ $("home").hidden=false;$("home").style.display="";
+ window.scrollTo(0,0);
+}
+$("miniSentencesOpen").addEventListener("click",showMiniSentences);
+$("miniSentencesBack").addEventListener("click",closeMiniSentences);
+$("miniSentencesHome").addEventListener("click",closeMiniSentences);
+
 $("playBtn").addEventListener("click",()=>{
   $("home").setAttribute("hidden","");
   $("continueScreen").setAttribute("hidden","");
