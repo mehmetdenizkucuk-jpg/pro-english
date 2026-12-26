@@ -515,11 +515,11 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
   <div style="width:min(390px,100%);max-height:92vh;overflow:auto;background:#18213b;border:8px solid #303b59;border-radius:34px;padding:18px 14px;color:white;box-shadow:0 20px 60px #0008">
     <div style="width:70px;height:6px;border-radius:9px;background:#66708a;margin:0 auto 12px"></div>
     <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:21px">📱 Mini Game Phone</strong><button id="closePhone" class="secondary" style="padding:7px 12px">✕</button></div>
-    <p style="text-align:center;color:#cbd5ef;margin:8px 0 14px">You unlocked 9 English games!</p>
+    <p style="text-align:center;color:#cbd5ef;margin:8px 0 14px">You unlocked 10 English games!</p>
     <div id="phoneGames" style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
       <button class="phone-game" data-game="0">🧠<br>Word Quiz</button><button class="phone-game" data-game="1">🐾<br>Animal Match</button><button class="phone-game" data-game="2">🔤<br>Missing Letter</button>
       <button class="phone-game" data-game="3">🎧<br>Listen</button><button class="phone-game" data-game="4">🧩<br>Word Builder</button><button class="phone-game" data-game="5">🌈<br>Color Pop</button>
-      <button class="phone-game" data-game="6">🔢<br>Number Tap</button><button class="phone-game" data-game="7">🍎<br>Food Match</button><button class="phone-game" data-game="8">⭐<br>Quick Pick</button>
+      <button class="phone-game" data-game="6">🔢<br>Number Tap</button><button class="phone-game" data-game="7">🍎<br>Fruit Match</button><button class="phone-game" data-game="8">⭐<br>Quick Pick</button><button class="phone-game" data-game="9">🥕<br>Veggie Match</button>
     </div>
     <div id="phonePlayArea" hidden style="margin-top:14px;background:#fff;color:#202344;border-radius:18px;padding:16px;text-align:center">
       <div id="phoneQuestion" style="font-size:22px;font-weight:900;margin-bottom:12px"></div>
@@ -965,7 +965,8 @@ const taskDefinitions=[
  {topic:"SHAPES",label:"🔷 Learn shapes",game:2},
  {topic:"HOME OBJECTS",label:"🏠 Home objects",game:4},
  {topic:"NUMBERS",label:"🔢 Learn numbers",game:6},
- {topic:"FOOD",label:"🍎 Learn food",game:7},
+ {topic:"FOOD",label:"🍎 Learn fruits",game:7},
+ {topic:"VEGETABLES",label:"🥕 Learn vegetables",game:9},
  {topic:"FAMILY",label:"👨‍👩‍👦 Learn family",game:8},
  {topic:"GREETING",label:"👋 Learn greetings",game:0},
  {topic:"COLORS",label:"🌈 Learn colors",game:5},
@@ -1021,7 +1022,8 @@ function buildGameSets(){
   {title:"Find the color",items:shuffled(colorItems)},
   {title:"Which number is this?",items:shuffled(numberItems)},
   {title:"Find the food",items:shuffled(topicWords.FOOD)},
-  {title:"Quick pick",items:shuffled(topicWords.FAMILY)}
+  {title:"Quick pick",items:shuffled(topicWords.FAMILY)},
+  {title:"Find the vegetable",items:shuffled(topicWords.VEGETABLES)}
  ];
 }
 let gameSets=buildGameSets();
@@ -1049,7 +1051,8 @@ function showPhoneQuestion(){
  if(phoneGame===1)prompt=g.title+" "+item[0];
  if(phoneGame===3)prompt="Listen and choose the word.";
  if(phoneGame===6)prompt="Which number is this? "+item[0];
- if(phoneGame===7)prompt="Find the food: "+item[0];
+ if(phoneGame===7)prompt="Find the fruit: "+item[0];
+ if(phoneGame===9)prompt="Find the vegetable: "+item[0];
  $("phoneQuestion").textContent=prompt;
  const candidates=[...new Set(g.items.map(x=>x[1]))];
  let opts=[phoneCorrect];
