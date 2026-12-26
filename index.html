@@ -356,21 +356,18 @@ main>section:not([hidden]){position:relative;padding-bottom:calc(var(--nav-heigh
       <p style="font-size:12px;color:var(--muted);margin:10px 0 0">You can turn the spoken English on or off here.</p>
     </div>
   </section>
-  <section id="miniSentencesScreen" hidden style="height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(10px,2vh,22px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1vh,10px)">
-    <div style="font-size:clamp(25px,4vh,40px);line-height:1">🏫📚</div>
-    <h2 style="font-size:clamp(20px,3.2vh,30px);margin:0;color:#292b59">Mini Sentences</h2>
-    <p style="font-size:clamp(11px,1.6vh,14px);margin:0;color:#687493">Read a little English every day!</p>
-    <div style="width:min(520px,100%);display:grid;gap:clamp(5px,.9vh,9px);margin:clamp(3px,.7vh,8px) auto">
-      <div class="mini-sentence"><span>🐶</span><strong>The boy runs.</strong><small>Çocuk koşar.</small></div>
-      <div class="mini-sentence"><span>🐱</span><strong>The cat is small.</strong><small>Kedi küçüktür.</small></div>
-      <div class="mini-sentence"><span>🐕</span><strong>I see a dog.</strong><small>Bir köpek görüyorum.</small></div>
-      <div class="mini-sentence"><span>☀️</span><strong>The sun is hot.</strong><small>Güneş sıcaktır.</small></div>
-      <div class="mini-sentence"><span>📖</span><strong>Mehmet Deniz reads.</strong><small>Mehmet Deniz okur.</small></div>
+  <section id="miniSentencesScreen" hidden style="height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2.2vh,24px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(8px,1.5vh,14px)">
+    <div style="width:100%;display:flex;align-items:center;justify-content:space-between">
+      <button type="button" class="secondary" id="miniSentencesBack" style="min-height:42px;padding:8px 14px">← BACK</button>
+      <div style="text-align:center"><div style="font-size:clamp(18px,3vh,26px);font-weight:950;color:#292b59">Mini Sentences</div><div id="miniSentenceCount" style="font-size:12px;color:#687493;font-weight:800">1 / 8</div></div>
+      <button type="button" class="secondary" id="miniSentencesHome" style="min-height:42px;padding:8px 14px">⌂ HOME</button>
     </div>
-    <div style="display:flex;gap:8px;width:min(520px,100%)">
-      <button type="button" class="secondary" id="miniSentencesBack" style="flex:1;min-height:clamp(38px,6vh,52px)">← BACK</button>
-      <button type="button" class="primary" id="miniSentencesHome" style="flex:1;min-height:clamp(38px,6vh,52px)">⌂ HOME</button>
+    <div style="width:min(650px,100%);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vh,22px)">
+      <div id="miniSentenceText" style="width:100%;text-align:center;color:#292b59;font-size:clamp(25px,5.2vh,46px);font-weight:950;line-height:1.18;padding:8px 4px">The boy runs.</div>
+      <div id="miniSentenceVisual" role="img" aria-label="Illustration for the sentence" style="width:min(390px,76vw);height:clamp(170px,37vh,330px);display:flex;align-items:center;justify-content:center;border-radius:28px;background:radial-gradient(circle at 50% 38%,#fff 0,#eef2ff 72%,#e4eaff 100%);border:3px solid #fff;box-shadow:0 8px 24px #3943a822;font-size:clamp(100px,22vh,190px);line-height:1">🏃🏻‍♂️</div>
+      <button type="button" id="miniSentenceReplay" class="secondary" style="min-height:48px;padding:9px 24px;font-size:17px">🔊 LISTEN AGAIN</button>
     </div>
+    <button type="button" id="miniSentenceNext" class="primary" style="width:min(420px,100%);min-height:clamp(52px,8vh,66px);font-size:clamp(17px,2.5vh,21px);font-weight:950">NEXT SENTENCE →</button>
   </section>
   <section id="lessonArea" hidden>
   <div id="gameTopBar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;position:sticky;top:6px;z-index:20;margin:0 0 12px">
@@ -803,13 +800,40 @@ $("speakBtn").addEventListener("click",()=>{
  if(!("speechSynthesis" in window)){alert("Audio is not supported in this browser.");return;}
  window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(deck[index].en);u.lang="en-US";u.rate=.85;window.speechSynthesis.speak(u);
 });
+const miniSentenceDeck=[
+ {en:"The boy runs.",picture:"🏃🏻‍♂️"},
+ {en:"The girl reads.",picture:"👧🏻📖"},
+ {en:"The cat is small.",picture:"🐈"},
+ {en:"The dog is big.",picture:"🐕"},
+ {en:"The sun is hot.",picture:"☀️"},
+ {en:"The bird can fly.",picture:"🐦"},
+ {en:"The baby sleeps.",picture:"👶🏻💤"},
+ {en:"The fish can swim.",picture:"🐠🌊"}
+];
+let miniSentenceIndex=0;
+function speakMiniSentence(){
+ if(!$("soundToggle").checked||!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(miniSentenceDeck[miniSentenceIndex].en);
+ utterance.lang="en-US";utterance.rate=.78;utterance.pitch=1;
+ window.speechSynthesis.speak(utterance);
+}
+function renderMiniSentence(shouldSpeak=true){
+ const item=miniSentenceDeck[miniSentenceIndex];
+ $("miniSentenceText").textContent=item.en;
+ $("miniSentenceVisual").textContent=item.picture;
+ $("miniSentenceCount").textContent=(miniSentenceIndex+1)+" / "+miniSentenceDeck.length;
+ if(shouldSpeak)speakMiniSentence();
+}
 function showMiniSentences(){
  $("home").hidden=true;$("home").style.display="none";
  $("lessonArea").hidden=true;$("miniSentencesScreen").hidden=false;
  $("miniSentencesScreen").style.display="flex";
  $("taskPanel").hidden=true;
+ miniSentenceIndex=0;renderMiniSentence(true);
 }
 function closeMiniSentences(){
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
  $("miniSentencesScreen").hidden=true;$("miniSentencesScreen").style.display="none";
  $("home").hidden=false;$("home").style.display="";
  window.scrollTo(0,0);
@@ -817,6 +841,11 @@ function closeMiniSentences(){
 $("miniSentencesOpen").addEventListener("click",showMiniSentences);
 $("miniSentencesBack").addEventListener("click",closeMiniSentences);
 $("miniSentencesHome").addEventListener("click",closeMiniSentences);
+$("miniSentenceReplay").addEventListener("click",speakMiniSentence);
+$("miniSentenceNext").addEventListener("click",()=>{
+ miniSentenceIndex=(miniSentenceIndex+1)%miniSentenceDeck.length;
+ renderMiniSentence(true);
+});
 
 $("playBtn").addEventListener("click",()=>{
   $("home").setAttribute("hidden","");
