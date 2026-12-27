@@ -495,6 +495,11 @@ main>section:not([hidden]){
     </div>
     <div id="alphabetActions"><button type="button" class="secondary" id="alphabetListen">🔊 LISTEN</button><button type="button" class="next" id="alphabetNext">NEXT →</button></div>
   </section>
+  <section id="characterAdventureScreen" hidden style="height:100%;min-height:0;overflow:auto;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2vh,22px);display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button type="button" class="secondary" id="characterAdventureBack">← BACK</button><strong style="font-size:clamp(19px,3vh,27px);color:#292b59">🐾 Character Adventures</strong><button type="button" class="secondary" id="characterAdventureHome">⌂ HOME</button></div>
+    <p style="text-align:center;margin:0;color:#687493;font-weight:750">Choose a friend. Finish its learning missions and watch it grow!</p>
+    <div id="characterAdventureCards" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+  </section>
   <section id="miniSentencesScreen" hidden style="height:100%;min-height:0;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#fff,#f1f5ff);border:1px solid #e3e8fa;padding:clamp(12px,2.2vh,24px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(8px,1.5vh,14px)">
     <div style="width:100%;display:flex;align-items:center;justify-content:space-between">
       <button type="button" class="secondary" id="miniSentencesBack" style="min-height:42px;padding:8px 14px">← BACK</button>
@@ -759,6 +764,11 @@ main>section:not([hidden]){min-height:0;max-height:100%;overflow:hidden}
 .mini-sentence strong{font-size:clamp(13px,2.1vh,19px);color:#24294f;line-height:1.15}
 .mini-sentence small{font-size:clamp(10px,1.5vh,13px);color:#78819f;text-align:right}
 @media(max-width:430px){.mini-sentence{grid-template-columns:30px 1fr;gap:5px}.mini-sentence small{grid-column:2;text-align:left;margin-top:-3px}}
+#characterAdventureCards .adventure-card{min-width:0;border:2px solid #e4e7f7;border-radius:20px;background:linear-gradient(150deg,#fff,#f5f6ff);padding:clamp(8px,1.5vw,14px);display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:0 5px 14px #29365d0c}
+#characterAdventureCards .adventure-avatar{font-size:clamp(45px,9vh,78px);line-height:1.2}
+#characterAdventureCards .adventure-task{width:100%;text-align:left;border:1px solid #e3e8fa;border-radius:11px;background:#fff;color:#30345e;padding:8px;font-size:clamp(11px,1.6vh,14px);font-weight:800}
+#characterAdventureCards .adventure-task.done{background:#eaf9ed;border-color:#b9e5c3;color:#267343}
+@media(max-width:560px){#characterAdventureCards{grid-template-columns:1fr!important}#characterAdventureCards .adventure-card{display:grid;grid-template-columns:58px 1fr;align-items:center;text-align:left}#characterAdventureCards .adventure-avatar{grid-row:span 2}#characterAdventureCards .adventure-missions{grid-column:1/-1;width:100%}}
 /* The illustrated Mehmet Deniz cover is the actual topic menu */
 #colorScreen.cover-topic-screen{height:100%;min-height:0;max-height:100%;padding:clamp(4px,1vh,12px)!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #colorScreen.cover-topic-screen[hidden]{display:none!important}
@@ -1358,6 +1368,43 @@ const taskDefinitions=[
  {topic:"FIRST WORDS",label:"💬 First words",game:3}
 ];
 let completedLearningTasks={};
+ const characterJourneys=[
+  {id:"chick",name:"Chick's First Steps",start:"🥚",stages:["🥚","🐣","🐥","🐤"],missions:[{label:"ABC · Alphabet",kind:"alphabet"},{label:"Mini Words",kind:"mini"},{label:"First Words",kind:"topic",topic:"FIRST WORDS"}]},
+  {id:"hen",name:"Hen's Colorful World",start:"🐣",stages:["🐣","🐤","🐥","🐔"],missions:[{label:"Colors",kind:"topic",topic:"COLORS"},{label:"Shapes",kind:"topic",topic:"SHAPES"},{label:"Home Objects",kind:"topic",topic:"HOME OBJECTS"}]},
+  {id:"fox",name:"Fox's Word Quest",start:"🦊",stages:["🦊","🦊✨","🦊🌟","🦊👑"],missions:[{label:"Animals",kind:"topic",topic:"ANIMALS"},{label:"Fruits",kind:"topic",topic:"FOOD"},{label:"Vegetables",kind:"topic",topic:"VEGETABLES"},{label:"Numbers",kind:"topic",topic:"NUMBERS"}]}
+ ];
+ let alphabetMissionDone=false,miniMissionDone=false;
+ try{const ad=JSON.parse(localStorage.getItem("proEnglishCharacterMissions")||"{}");alphabetMissionDone=!!ad.alphabet;miniMissionDone=!!ad.mini;}catch(e){}
+ function missionDone(m){return m.kind==="alphabet"?alphabetMissionDone:m.kind==="mini"?miniMissionDone:!!completedLearningTasks[m.topic];}
+ function renderCharacterAdventures(){
+  const root=$("characterAdventureCards");if(!root)return;root.innerHTML="";
+  characterJourneys.forEach(c=>{
+   const done=c.missions.filter(missionDone).length,stage=Math.min(c.stages.length-1,Math.floor(done/c.missions.length*c.stages.length));
+   const card=document.createElement("div");card.className="adventure-card";
+   const avatar=document.createElement("div");avatar.className="adventure-avatar";avatar.textContent=c.stages[stage];
+   const info=document.createElement("div");info.style.cssText="text-align:center;min-width:0";
+   const name=document.createElement("strong");name.textContent=c.name;name.style.cssText="display:block;color:#292b59;font-size:clamp(13px,2vh,18px)";
+   const progress=document.createElement("small");progress.textContent=done+" / "+c.missions.length+" missions";progress.style.cssText="color:#687493;font-weight:800";
+   info.append(name,progress);const missions=document.createElement("div");missions.className="adventure-missions";missions.style.cssText="display:grid;gap:6px;width:100%";
+   c.missions.forEach(m=>{
+    const b=document.createElement("button");b.type="button";b.className="adventure-task"+(missionDone(m)?" done":"");b.textContent=(missionDone(m)?"✓ ":"▶ ")+m.label;
+    b.addEventListener("click",()=>{closeCharacterAdventures();if(m.kind==="alphabet")showAlphabet();else if(m.kind==="mini")showMiniSentences();else if(m.topic==="COLORS"){ $("home").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);}else{ $("home").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=true;openTopic(m.topic);}});
+    missions.appendChild(b);
+   });
+   card.append(avatar,info,missions);root.appendChild(card);
+  });
+ }
+ function openCharacterAdventures(){
+  if("speechSynthesis"in window)speechSynthesis.cancel();
+  $("home").hidden=true;$("lessonArea").hidden=true;$("alphabetScreen").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=true;
+  $("characterAdventureScreen").hidden=false;renderCharacterAdventures();
+ }
+ function closeCharacterAdventures(){$("characterAdventureScreen").hidden=true;}
+ $("topCharacter").style.cursor="pointer";$("topCharacter").title="Open character adventures";
+ $("topCharacter").addEventListener("click",openCharacterAdventures);
+ $("characterAdventureBack").addEventListener("click",()=>{$("characterAdventureScreen").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=false;});
+ $("characterAdventureHome").addEventListener("click",()=>{$("characterAdventureScreen").hidden=true;$("home").hidden=false;$("home").style.display="";});
+
 try{completedLearningTasks=JSON.parse(localStorage.getItem("proEnglishTasks")||"{}")||{};}catch(e){completedLearningTasks={};}
 function renderTaskDock(){
  const list=$("taskList");if(!list)return;
@@ -1384,6 +1431,15 @@ function completeLearningTask(topic){
  if(!topic||completedLearningTasks[topic])return;
  completedLearningTasks[topic]=true;
  try{localStorage.setItem("proEnglishTasks",JSON.stringify(completedLearningTasks));}catch(e){}
+ const originalCompleteLearningTask=completeLearningTask;
+ completeLearningTask=function(topic){originalCompleteLearningTask(topic);renderCharacterAdventures();};
+ const originalShowAlphabet=showAlphabet;
+ showAlphabet=function(){originalShowAlphabet();alphabetIndex=0;};
+ const originalRenderMiniSentence=renderMiniSentence;
+ renderMiniSentence=function(shouldSpeak=true){originalRenderMiniSentence(shouldSpeak);};
+ $("alphabetNext").addEventListener("click",()=>{if(alphabetIndex===0){alphabetMissionDone=true;try{localStorage.setItem("proEnglishCharacterMissions",JSON.stringify({alphabet:true,mini:miniMissionDone}));}catch(e){}renderCharacterAdventures();}});
+ $("miniSentenceNext").addEventListener("click",()=>{miniMissionDone=true;try{localStorage.setItem("proEnglishCharacterMissions",JSON.stringify({alphabet:alphabetMissionDone,mini:true}));}catch(e){}renderCharacterAdventures();});
+ renderCharacterAdventures();
  renderTaskDock();
  const t=taskDefinitions.find(x=>x.topic===topic);
  if(t){$("phoneModal").hidden=false;startPhoneGame(t.game);}
