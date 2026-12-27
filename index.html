@@ -524,7 +524,7 @@ main>section:not([hidden]){
   </section>
   <section id="lessonArea" hidden>
   <div id="gameTopBar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;position:sticky;top:6px;z-index:20;margin:0 0 12px">
-    <span id="topCharacter" style="font-size:30px;background:#fff;border:2px solid #e8eaf5;border-radius:14px;padding:4px 9px">🐣</span>
+    <button type="button" id="topCharacter" aria-label="Open character adventures" title="Open character adventures" style="font-size:30px;line-height:1.2;background:#fff;border:2px solid #e8eaf5;border-radius:14px;padding:7px 12px;min-width:58px;min-height:58px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;pointer-events:auto;position:relative;z-index:50;-webkit-tap-highlight-color:transparent">🐣</button>
     <button type="button" id="topBackBtn" class="secondary" style="padding:9px 12px">← Back</button>
     <button type="button" id="topHomeBtn" class="primary" style="padding:9px 12px;min-width:0">⌂ Home</button>
   </div>
@@ -1401,7 +1401,8 @@ let completedLearningTasks={};
  }
  function closeCharacterAdventures(){$("characterAdventureScreen").hidden=true;}
  $("topCharacter").style.cursor="pointer";$("topCharacter").title="Open character adventures";
- $("topCharacter").addEventListener("click",openCharacterAdventures);
+ $("topCharacter").addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();openCharacterAdventures();});
+ $("topCharacter").addEventListener("touchend",function(ev){ev.preventDefault();openCharacterAdventures();},{passive:false});
  $("characterAdventureBack").addEventListener("click",()=>{$("characterAdventureScreen").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=false;});
  $("characterAdventureHome").addEventListener("click",()=>{$("characterAdventureScreen").hidden=true;$("home").hidden=false;$("home").style.display="";});
 
