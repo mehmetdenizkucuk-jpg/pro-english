@@ -1265,8 +1265,24 @@ document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("cl
  openTopic(topic);
 }));
 
+function playNextChime(){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  const ctx=new Ctx();if(ctx.state==="suspended")ctx.resume();
+  const notes=[880,1174.66,1396.91];
+  notes.forEach((freq,i)=>{
+   const start=ctx.currentTime+i*0.14,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type="sine";osc.frequency.setValueAtTime(freq,start);
+   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.16,start+0.015);
+   gain.gain.exponentialRampToValueAtTime(0.0001,start+0.22);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+0.24);
+  });
+  setTimeout(()=>ctx.close(),850);
+ }catch(e){}
+}
 $("topicListenBtn").addEventListener("click",()=>showTopicItem(true));
 $("topicNextBtn").addEventListener("click",()=>{
+ playNextChime();
  if(activeTopicIndex===activeTopicItems.length-1){completeLearningTask(activeTopicName);activeTopicIndex=0;}
  else activeTopicIndex++;
  showTopicItem(true);
@@ -1287,7 +1303,7 @@ $("colorsBackBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px"
 $("homeBtn").style.cssText+=";font-size:19px;font-weight:900;padding:16px 28px";
 document.querySelectorAll(".color-tile").forEach(btn=>btn.addEventListener("click",()=>showColor(Number(btn.dataset.index),true)));
 $("colorListenBtn").addEventListener("click",()=>showColor(activeColor,true));
-$("colorNextBtn").addEventListener("click",()=>{if(activeColor===colorWords.length-1){completeLearningTask("COLORS");showColor(0,true);}else showColor(activeColor+1,true);});
+$("colorNextBtn").addEventListener("click",()=>{playNextChime();if(activeColor===colorWords.length-1){completeLearningTask("COLORS");showColor(0,true);}else showColor(activeColor+1,true);});
 $("colorsBackBtn").addEventListener("click",()=>{
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
  $("colorLessonScreen").hidden=true;$("colorScreen").hidden=false;window.scrollTo(0,0);
