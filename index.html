@@ -952,7 +952,7 @@ document.querySelectorAll(".cat").forEach(btn=>btn.addEventListener("click",()=>
 }));
 $("showBtn").addEventListener("click",()=>{shown=!shown;render()});
 $("doneBtn").addEventListener("click",markLessonDone);
-$("nextBtn").addEventListener("click",()=>{index=(index+1)%deck.length;shown=false;render()});
+$("nextBtn").addEventListener("click",()=>{playNextChime();index=(index+1)%deck.length;shown=false;render()});
 $("speakBtn").addEventListener("click",()=>{
  if(!$("soundToggle").checked)return;
  if(!("speechSynthesis" in window)){alert("Audio is not supported in this browser.");return;}
@@ -1082,7 +1082,7 @@ $("storiesHome").addEventListener("click",()=>{if("speechSynthesis"in window)spe
 $("storyBack").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;});
 $("storyHome").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=true;$("home").hidden=false;});
 $("storyReplay").addEventListener("click",sayStoryPage);
-$("storyNext").addEventListener("click",()=>{if(activeStoryPage<miniStories[activeStory].pages.length-1){activeStoryPage++;renderStoryPage(true);}else{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;}});
+$("storyNext").addEventListener("click",()=>{playNextChime();if(activeStoryPage<miniStories[activeStory].pages.length-1){activeStoryPage++;renderStoryPage(true);}else{if("speechSynthesis"in window)speechSynthesis.cancel();$("miniStoryReader").hidden=true;$("miniStoriesLibrary").hidden=false;}});
 const miniSentenceDeck=[
  {en:"The boy runs.",picture:"🏃🏻‍♂️"},
  {en:"The girl reads.",picture:"👧🏻📖"},
@@ -1484,7 +1484,7 @@ function renderAlphabet(speak=true){const item=alphabetLessons[alphabetIndex];$(
 function speakAlphabet(){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const item=alphabetLessons[alphabetIndex];const u=new SpeechSynthesisUtterance(item[0]+". "+item[1].join(". "));u.lang="en-US";u.rate=.78;window.speechSynthesis.speak(u);}
 function showAlphabet(){if("speechSynthesis"in window)speechSynthesis.cancel();$("home").hidden=true;$("home").style.display="none";$("lessonArea").hidden=true;$("miniSentencesScreen").hidden=true;$("miniStoriesLibrary").hidden=true;$("miniStoryReader").hidden=true;$("alphabetScreen").hidden=false;$("alphabetScreen").style.display="flex";alphabetIndex=0;renderAlphabet(true);}
 function closeAlphabet(){if("speechSynthesis"in window)speechSynthesis.cancel();$("alphabetScreen").hidden=true;$("alphabetScreen").style.display="none";$("home").hidden=false;$("home").style.display="";}
-$("alphabetOpen").addEventListener("click",showAlphabet);$("alphabetBack").addEventListener("click",closeAlphabet);$("alphabetHome").addEventListener("click",closeAlphabet);$("alphabetListen").addEventListener("click",speakAlphabet);$("alphabetNext").addEventListener("click",()=>{alphabetIndex=(alphabetIndex+1)%alphabetLessons.length;renderAlphabet(true);});
+$("alphabetOpen").addEventListener("click",showAlphabet);$("alphabetBack").addEventListener("click",closeAlphabet);$("alphabetHome").addEventListener("click",closeAlphabet);$("alphabetListen").addEventListener("click",speakAlphabet);$("alphabetNext").addEventListener("click",()=>{playNextChime();alphabetIndex=(alphabetIndex+1)%alphabetLessons.length;renderAlphabet(true);});
 
 renderTaskDock();
 let phoneMilestone=Math.floor((playerProgress.xp||0)/50);
