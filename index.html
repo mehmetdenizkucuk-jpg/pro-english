@@ -1314,7 +1314,7 @@ $("topicNextBtn").addEventListener("click",()=>{
 });
 $("topicBackBtn").addEventListener("click",()=>{
  if("speechSynthesis" in window)speechSynthesis.cancel();
- $("topicLessonScreen").hidden=true;$("colorLessonScreen").hidden=true;$("colorScreen").hidden=false;$("lessonArea").hidden=false;
+ $("topicLessonScreen").hidden=true;$("colorLessonScreen").hidden=true;if(activeGalaxyPlanet===1){$("basicsMenuScreen").hidden=false;$("lessonArea").hidden=true;}else{$("colorScreen").hidden=false;$("lessonArea").hidden=false;}
  window.scrollTo(0,0);
 });
 $("topicHomeBtn").addEventListener("click",()=>{
@@ -1331,7 +1331,7 @@ $("colorListenBtn").addEventListener("click",()=>showColor(activeColor,true));
 $("colorNextBtn").addEventListener("click",()=>{playNextChime();if(activeColor===colorWords.length-1){completeLearningTask("COLORS");showColor(0,true);}else showColor(activeColor+1,true);});
 $("colorsBackBtn").addEventListener("click",()=>{
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
- $("colorLessonScreen").hidden=true;$("colorScreen").hidden=false;window.scrollTo(0,0);
+ $("colorLessonScreen").hidden=true;if(activeGalaxyPlanet===1){$("basicsMenuScreen").hidden=false;}else{$("colorScreen").hidden=false;}window.scrollTo(0,0);
 });
 
 $("startLearningBtn").addEventListener("click",()=>{
