@@ -351,6 +351,19 @@ main{position:relative;z-index:1;background:transparent!important}
 #home{background:radial-gradient(ellipse at 50% 0%,#263e80b8,#101a43e8 70%)!important;border:1px solid #819dff!important}
 #lessonArea,#alphabetScreen,#miniSentencesScreen,#miniStoriesLibrary,#miniStoryReader,#characterAdventureScreen{background:transparent!important}
 main>section:not([hidden]){background-color:transparent}
+/* INFINITE PLANET EXPLORER */
+.space-hub{display:flex!important;flex-direction:column;align-items:center;overflow:hidden!important}
+.hub-title{position:relative!important;top:auto!important;left:auto!important;width:100%!important;flex:0 0 auto;margin:54px 0 12px!important;padding:0 12px;box-sizing:border-box}
+.hub-alien{top:12px!important;left:18px!important}.hub-ufo{top:15px!important;right:18px!important}
+.planet-scroll{position:relative;z-index:2;width:min(92%,850px);height:clamp(260px,52vh,560px);min-height:240px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;margin:4px auto 40px;padding:10px 8px 18px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#91baff #172452}
+.planet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px)}
+.planet-choice{min-height:clamp(92px,15vh,145px);border:2px solid #9bc8ff;border-radius:50%;background:radial-gradient(circle at 32% 25%,#a9d8ff 0%,#5b7fce 28%,#354b9a 58%,#1b2860 100%);color:#fff;font-weight:950;box-shadow:inset -9px -12px 18px #07143b88,0 5px 0 #101b4b,0 0 15px #7eaeff55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(12px,1.8vh,16px)}
+.planet-choice:nth-child(3n+2){background:radial-gradient(circle at 30% 22%,#d4b6ff,#8661c8 38%,#43317e 78%)}
+.planet-choice:nth-child(3n){background:radial-gradient(circle at 30% 22%,#a4f1e6,#3b9d9d 40%,#17516a 80%)}
+.planet-choice.gold{background:radial-gradient(circle at 30% 22%,#fff7b8,#ffd54a 43%,#ad710a 90%);color:#543600;border-color:#fff0a0;box-shadow:0 0 22px #ffd34f99}
+.planet-choice .planet-icon{font-size:clamp(25px,5vh,42px);line-height:1.1}.planet-loading{text-align:center;color:#dce9ff;font-size:12px;font-weight:800;padding:15px}
+.hub-footer{position:relative!important;bottom:auto!important;left:auto!important;width:100%!important;flex:0 0 auto;margin:0 0 12px!important}
+@media(max-width:520px){.planet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.planet-choice{min-height:100px}}
 </style>
 
 <style id="alphabet-illustration-styles">
@@ -545,7 +558,7 @@ main>section:not([hidden]){
     <button type="button" class="next" id="continueBtn" style="font-size:21px;padding:17px 34px">CONTINUE ➜</button>
   </div>
   <div id="colorScreen" hidden class="cover-topic-screen">
-    <div class="cover-topic-board space-hub" role="group" aria-label="Choose a learning mission"><div class="hub-stars">✦　·　✧　·　✦　✧</div><div class="hub-title">🚀 MEHMET DENİZ'S GALAXY</div><div class="hub-alien">👽</div><div class="hub-ufo">🛸</div><div class="hub-grid"><button type="button" class="hub-tile" data-topic="ANIMALS"><span>🐾</span>ANIMALS</button><button type="button" class="hub-tile" data-topic="FOOD"><span>🍎</span>FRUITS & FOOD</button><button type="button" class="hub-tile" data-topic="NUMBERS"><span>🔢</span>NUMBERS</button><button type="button" class="hub-tile" data-topic="HOME OBJECTS"><span>🏠</span>HOME OBJECTS</button></div><div class="hub-footer">✨ Learn English · Explore planets · Unlock your galaxy ✨</div></div>
+    <div class="cover-topic-board space-hub" role="group" aria-label="Choose a learning mission"><div class="hub-stars">✦　·　✧　·　✦　✧</div><div class="hub-title">🚀 MEHMET DENİZ'S GALAXY</div><div class="hub-alien">👽</div><div class="hub-ufo">🛸</div><div class="planet-scroll" id="planetScroll" aria-label="Scrollable galaxy planets"><div class="planet-grid" id="planetGrid"></div><div class="planet-loading" id="planetLoading">✨ Scroll down to discover more planets ✨</div></div><div class="hub-footer">✨ Learn English · Explore planets · Unlock your galaxy ✨</div></div>
   </div>
   <div id="colorLessonScreen" hidden style="padding:22px 10px 34px;text-align:center">
     <div style="font-size:48px;margin:2px 0 6px">🎨🌈</div>
@@ -1259,6 +1272,7 @@ function chooseCoverTopic(topic){
  openTopic(topic);
 }
 document.querySelectorAll(".cover-hotspot").forEach(btn=>btn.addEventListener("click",()=>chooseCoverTopic(btn.dataset.topic)));
+setupGalaxyScroll();
 document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("click",()=>{
  const topic=btn.dataset.topic;
  if(topic==="COLORS"){$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);window.scrollTo(0,0);return;}
@@ -1484,6 +1498,32 @@ const originalMarkLessonDone=markLessonDone;
 markLessonDone=function(){const oldXp=playerProgress.xp;originalMarkLessonDone();const next=Math.floor((playerProgress.xp||0)/50);if(next>phoneMilestone){phoneMilestone=next;$("phoneModal").hidden=false;}};
 updatePlayerProgress();
 render();
+
+// Endless galaxy: planet buttons are generated in batches as the player scrolls.
+let galaxyPlanetCount=0;
+const galaxyTopics=["ANIMALS","FOOD","NUMBERS","HOME OBJECTS"];
+function addGalaxyPlanets(batch=36){
+ const grid=document.getElementById("planetGrid");if(!grid)return;
+ const icons=["🪐","🌍","🔵","🟣","🌕","🌌","🪨","💫","🌏"];
+ for(let n=0;n<batch;n++){
+  const number=++galaxyPlanetCount,button=document.createElement("button");
+  button.type="button";button.className="planet-choice";button.dataset.planet=String(number);
+  button.innerHTML='<span class="planet-icon">'+icons[(number-1)%icons.length]+'</span><span>PLANET '+number.toLocaleString("en-US")+'</span>';
+  button.addEventListener("click",()=>{
+   document.querySelectorAll(".planet-choice").forEach(p=>p.classList.remove("selected"));
+   button.classList.add("selected");
+   const topic=galaxyTopics[(number-1)%galaxyTopics.length];
+   chooseCoverTopic(topic);
+  });
+  grid.appendChild(button);
+ }
+}
+function setupGalaxyScroll(){
+ const scroller=document.getElementById("planetScroll");if(!scroller||scroller.dataset.ready)return;
+ scroller.dataset.ready="1";addGalaxyPlanets(48);
+ scroller.addEventListener("scroll",()=>{if(scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-180)addGalaxyPlanets(36);},{passive:true});
+}
+
 </script>
 <div class="space-buddy" aria-hidden="true">👽</div><div class="space-ufo" aria-hidden="true">🛸</div></body>
 </html>
