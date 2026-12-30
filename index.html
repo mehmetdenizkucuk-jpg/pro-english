@@ -1283,7 +1283,6 @@ function chooseCoverTopic(topic){
  openTopic(topic);
 }
 document.querySelectorAll(".cover-hotspot").forEach(btn=>btn.addEventListener("click",()=>chooseCoverTopic(btn.dataset.topic)));
-setupGalaxyScroll();
 document.querySelectorAll(".topic-choice").forEach(btn=>btn.addEventListener("click",()=>{
  const topic=btn.dataset.topic;
  if(topic==="COLORS"){$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);window.scrollTo(0,0);return;}
@@ -1539,6 +1538,8 @@ function setupGalaxyScroll(){
  scroller.dataset.ready="1";addGalaxyPlanets(48);
  scroller.addEventListener("scroll",()=>{if(scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-180)addGalaxyPlanets(36);},{passive:true});
 }
+// Initialize only after galaxyPlanetCount and galaxyBodies have been created.
+setupGalaxyScroll();
 
 </script>
 <div class="space-buddy" aria-hidden="true">👽</div><div class="space-ufo" aria-hidden="true">🛸</div></body>
