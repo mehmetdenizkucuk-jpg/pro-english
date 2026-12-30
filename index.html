@@ -352,6 +352,17 @@ main{position:relative;z-index:1;background:transparent!important}
 #lessonArea,#alphabetScreen,#miniSentencesScreen,#miniStoriesLibrary,#miniStoryReader,#characterAdventureScreen{background:transparent!important}
 main>section:not([hidden]){background-color:transparent}
 /* INFINITE PLANET EXPLORER */
+/* DISTINCT GALAXY WORLDS + DIAMOND COMPLETION */
+.planet-choice{position:relative;min-height:clamp(78px,12vh,116px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 5px!important;border:1px solid #9dbaff!important;border-radius:20px!important;background:radial-gradient(circle at 32% 18%,#566fc1,#172b68 72%)!important;color:#fff!important;font-size:clamp(10px,1.55vh,14px)!important;box-shadow:0 5px 0 #080f35,0 10px 20px #0005!important}
+.planet-choice:nth-child(5n+1){background:radial-gradient(circle at 32% 18%,#5b4d92,#17133f 72%)!important}
+.planet-choice:nth-child(5n+2){background:radial-gradient(circle at 32% 18%,#3d9d9c,#123d5b 72%)!important}
+.planet-choice:nth-child(5n+3){background:radial-gradient(circle at 32% 18%,#bb7542,#542b36 72%)!important}
+.planet-choice:nth-child(5n+4){background:radial-gradient(circle at 32% 18%,#3e77bc,#182d65 72%)!important}
+.planet-choice .planet-icon{font-size:clamp(30px,5.5vh,52px);line-height:1.1;filter:drop-shadow(0 4px 7px #0008)}
+.planet-choice small{font-size:9px;color:#d4e5ff!important}
+.planet-choice.planet-cleared{background:radial-gradient(circle at 35% 20%,#b8ffff,#2274a9 65%,#153b79)!important;border-color:#aaffff!important;opacity:.82}
+.planet-choice.planet-cleared .planet-icon{filter:drop-shadow(0 0 10px #9fffff)}
+
 .space-hub{display:flex!important;flex-direction:column;align-items:center;overflow:hidden!important}
 .hub-title{position:relative!important;top:auto!important;left:auto!important;width:100%!important;flex:0 0 auto;margin:54px 0 12px!important;padding:0 12px;box-sizing:border-box}
 .hub-alien{top:12px!important;left:18px!important}.hub-ufo{top:15px!important;right:18px!important}
@@ -1413,7 +1424,7 @@ $("topCharacter").style.cursor="pointer";$("topCharacter").title="Open animal ad
 $("characterAdventureBack").addEventListener("click",()=>{$("characterAdventureScreen").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=false;});$("characterAdventureHome").addEventListener("click",()=>{$("characterAdventureScreen").hidden=true;$("home").hidden=false;$("home").style.display="";});
 try{completedLearningTasks=JSON.parse(localStorage.getItem("proEnglishTasks")||"{}")||{};}catch(e){}
 function renderTaskDock(){const list=$("taskList");if(!list)return;list.innerHTML="";taskDefinitions.forEach(t=>{const done=!!completedLearningTasks[t.topic],row=document.createElement("div");row.className="task-row";const label=document.createElement("span");label.textContent=(done?"✅ ":"🔒 ")+t.label;const action=document.createElement("button");action.type="button";action.className=done?"secondary":"next";action.textContent=done?"Play game":"Learn";action.addEventListener("click",()=>{if(done){$("phoneModal").hidden=false;startPhoneGame(t.game);}else{$("taskPanel").hidden=true;if(t.topic==="COLORS"){$("colorScreen").hidden=true;$("colorLessonScreen").hidden=false;showColor(0,false);}else if(t.topic==="FIRST WORDS"){$("taskPanel").hidden=true;$("home").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=true;const b=document.querySelector('[data-cat="basics"]');if(b)b.click();window.scrollTo(0,0);}else openTopic(t.topic);}});row.append(label,action);list.appendChild(row);});document.querySelectorAll(".phone-game").forEach(b=>{const t=taskDefinitions.find(x=>x.game===Number(b.dataset.game));b.disabled=!!t&&!completedLearningTasks[t.topic];});}
-function completeLearningTask(topic){if(!topic)return;recordAnimalMission(topic);if(completedLearningTasks[topic]){renderTaskDock();return;}completedLearningTasks[topic]=true;try{localStorage.setItem("proEnglishTasks",JSON.stringify(completedLearningTasks));}catch(e){}renderCharacterAdventures();renderTaskDock();const t=taskDefinitions.find(x=>x.topic===topic);if(t){$("phoneModal").hidden=false;startPhoneGame(t.game);}}
+function completeLearningTask(topic){if(!topic)return;if(activeGalaxyPlanet!==null){const planet=document.querySelector('.planet-choice[data-planet="'+activeGalaxyPlanet+'"]');if(planet){planet.classList.add("planet-cleared");planet.disabled=true;planet.innerHTML='<span class="planet-icon">💎</span><span>DISCOVERED</span><small>MISSION COMPLETE</small>';}activeGalaxyPlanet=null;}recordAnimalMission(topic);if(completedLearningTasks[topic]){renderTaskDock();return;}completedLearningTasks[topic]=true;try{localStorage.setItem("proEnglishTasks",JSON.stringify(completedLearningTasks));}catch(e){}renderCharacterAdventures();renderTaskDock();const t=taskDefinitions.find(x=>x.topic===topic);if(t){$("phoneModal").hidden=false;startPhoneGame(t.game);}}
 $("taskTab").addEventListener("click",showMiniSentences);
 $("closeTasks").addEventListener("click",()=>{$("taskPanel").hidden=true;});
 let phoneGame=0,phoneQuestionIndex=0,phoneCorrect="";
@@ -1502,17 +1513,22 @@ render();
 // Endless galaxy: planet buttons are generated in batches as the player scrolls.
 let galaxyPlanetCount=0;
 const galaxyTopics=["ANIMALS","FOOD","NUMBERS","HOME OBJECTS"];
+let activeGalaxyPlanet=null;
+const galaxyBodies=[
+ ["🌑","BLACK HOLE","🌌"],["🌍","EARTH","ANIMALS"],["☀️","THE SUN","NUMBERS"],["🔵","NEPTUNE","FOOD"],["🪐","SATURN","HOME OBJECTS"],
+ ["🔴","MARS","ANIMALS"],["🌕","THE MOON","NUMBERS"],["🟠","JUPITER","FOOD"],["🩵","URANUS","HOME OBJECTS"],["🟤","MERCURY","ANIMALS"],
+ ["✨","VENUS","FOOD"],["🌌","MILKY WAY","NUMBERS"],["⭐","NORTH STAR","HOME OBJECTS"],["💫","COMET","ANIMALS"],["☄️","ASTEROID","FOOD"],
+ ["🪐","EXOPLANET","NUMBERS"],["🌠","STAR CLUSTER","HOME OBJECTS"],["🌀","WORMHOLE","ANIMALS"],["🌟","SUPERNOVA","FOOD"],["🌒","DWARF PLANET","NUMBERS"]
+];
 function addGalaxyPlanets(batch=36){
  const grid=document.getElementById("planetGrid");if(!grid)return;
- const icons=["🪐","🌍","🔵","🟣","🌕","🌌","🪨","💫","🌏"];
  for(let n=0;n<batch;n++){
-  const number=++galaxyPlanetCount,button=document.createElement("button");
+  const number=++galaxyPlanetCount,[emoji,label,topic]=galaxyBodies[(number-1)%galaxyBodies.length],button=document.createElement("button");
   button.type="button";button.className="planet-choice";button.dataset.planet=String(number);
-  button.innerHTML='<span class="planet-icon">'+icons[(number-1)%icons.length]+'</span><span>PLANET '+number.toLocaleString("en-US")+'</span>';
+  button.innerHTML='<span class="planet-icon">'+emoji+'</span><span>'+label+'</span><small>GALAXY '+number.toLocaleString("en-US")+'</small>';
   button.addEventListener("click",()=>{
    document.querySelectorAll(".planet-choice").forEach(p=>p.classList.remove("selected"));
-   button.classList.add("selected");
-   const topic=galaxyTopics[(number-1)%galaxyTopics.length];
+   button.classList.add("selected");activeGalaxyPlanet=number;
    chooseCoverTopic(topic);
   });
   grid.appendChild(button);
