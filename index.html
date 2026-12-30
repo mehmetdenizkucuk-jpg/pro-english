@@ -1539,7 +1539,7 @@ function addGalaxyPlanets(batch=36){
   button.type="button";button.className="planet-choice";button.dataset.planet=String(number);
   button.addEventListener("click",()=>{
    if(number>galaxyUnlocked)return;
-   if(number===1){activeGalaxyPlanet=1;chooseCoverTopic("FIRST WORDS");return;}
+   if(number===1){activeGalaxyPlanet=1;$("home").hidden=true;$("lessonArea").hidden=false;$("colorScreen").hidden=true;const basics=document.querySelector('[data-cat="basics"]');if(basics)basics.click();window.scrollTo(0,0);return;}
    const topic=galaxyPlanetTopics[number]||"ANIMALS";activeGalaxyPlanet=number;chooseCoverTopic(topic);
   });
   grid.appendChild(button);
